@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko vozilo, dizel, granica putarine 1000 cm3, 22 kW, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabela 1, 13, 16 i 21",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2021,
+    "zapreminaCm3": 1000,
+    "snagaKw": 22,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 4800,
+    "putarina60Fening": 2880,
+    "putarina40Fening": 1920,
+    "zastitaOkolineFening": 1283,
+    "polisaFening": 24400,
+    "porezFening": 6000
+  },
+  "ocekivano": {
+    "putarina_60": 2880,
+    "putarina_40": 1920,
+    "zastita_okoline": 1283,
+    "fiksne": 18900,
+    "polisa": 24400,
+    "porez": 6000,
+    "ukupno": 55383
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko vozilo, dizel oldtajmer, 1800 cm3, 44 kW, proizvodnja 1995, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabele 1, 14 (oldtajmer red), 16 i 21",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 1995,
+    "zapreminaCm3": 1800,
+    "snagaKw": 44,
+    "razred": 6,
+    "oldtajmer": true,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 7500,
+    "putarina60Fening": 4500,
+    "putarina40Fening": 3000,
+    "zastitaOkolineFening": 150,
+    "polisaFening": 42100,
+    "porezFening": 5000
+  },
+  "ocekivano": {
+    "putarina_60": 4500,
+    "putarina_40": 3000,
+    "zastita_okoline": 150,
+    "fiksne": 18900,
+    "polisa": 42100,
+    "porez": 5000,
+    "ukupno": 73650
+  }
+}
