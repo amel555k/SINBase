@@ -1,0 +1,35 @@
+{
+  "opis": "Teretno N1 dizel, 3500 kg, nosivost 2500 kg, 1800 cm3, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabela 3, 18, 19",
+  "ulaz": {
+    "vrsta": "TERETNO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 1800,
+    "masa": 3500,
+    "nosivost": 2500,
+    "snagaKw": 75,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 3,
+    "putarinaUkupnoFening": 11760,
+    "putarina60Fening": 7056,
+    "putarina40Fening": 4704,
+    "zastitaOkolineFening": 8550,
+    "polisaFening": 84900
+  },
+  "ocekivano": {
+    "putarina_60": 7056,
+    "putarina_40": 4704,
+    "zastita_okoline": 8550,
+    "fiksne": 19600,
+    "polisa": 84900,
+    "ukupno": 124810
+  }
+}

@@ -35,4 +35,4 @@ jobs:
 
       - name: Build i testovi
         working-directory: SINBase
-        run: ./mvnw -B verify
+        run: mvn -f ../pom.xml -B verify
