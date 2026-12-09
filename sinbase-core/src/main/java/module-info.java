@@ -1,5 +1,6 @@
 module sinbase.core {
     exports ba.sinbase.core.calc;
     exports ba.sinbase.core.domain;
+    exports ba.sinbase.core.forms;
     exports ba.sinbase.core.port;
 }
