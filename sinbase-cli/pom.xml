@@ -20,6 +20,11 @@
             <artifactId>sinbase-persistence</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>ba.sinbase</groupId>
+            <artifactId>sinbase-forms</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
@@ -30,6 +35,17 @@
                 <configuration>
                     <mainClass>ba.sinbase.cli.KalkulatorCli</mainClass>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>obrasci</id>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>ba.sinbase.cli.ObrasciCli</mainClass>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

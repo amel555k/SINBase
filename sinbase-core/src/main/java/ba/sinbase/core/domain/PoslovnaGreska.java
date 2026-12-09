@@ -8,6 +8,11 @@ public final class PoslovnaGreska extends RuntimeException {
         this.kljucPoruke = kljucPoruke;
     }
 
+    public PoslovnaGreska(String kljucPoruke, Throwable uzrok) {
+        super(kljucPoruke, uzrok);
+        this.kljucPoruke = kljucPoruke;
+    }
+
     public String kljucPoruke() {
         return kljucPoruke;
     }
