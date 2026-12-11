@@ -67,7 +67,12 @@ class GoldenCalculatorTest {
                 .sum())
                 .as("fiksne naknade (%s)", naziv)
                 .isEqualTo(broj(primjer, "fiksne"));
-        assertIznos(rezultat, "polisa", primjer, "polisa");
+        if (VrstaVozila.valueOf(primjer.get("vrsta")) == VrstaVozila.AUTOBUS) {
+            assertIznos(rezultat, "polisa_fiksna", primjer, "polisa_fiksna");
+            assertIznos(rezultat, "polisa_po_mjestu", primjer, "polisa_po_mjestu");
+        } else {
+            assertIznos(rezultat, "polisa", primjer, "polisa");
+        }
         if (primjer.containsKey("porez")) {
             assertIznos(rezultat, "porez", primjer, "porez");
         }
@@ -151,7 +156,8 @@ class GoldenCalculatorTest {
 
         @Override
         public java.util.Optional<Novac> pronadjiPremijuAutobusa(int podskupina, int razred) {
-            return java.util.Optional.empty();
+            String polje = podskupina == 1 ? "premijaFiksnaFening" : "premijaPoMjestuFening";
+            return java.util.Optional.of(new Novac(broj(primjer, polje)));
         }
 
         @Override
