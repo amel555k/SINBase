@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.sql.SQLException;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -23,11 +25,12 @@ class SqliteStrankaRepositoryTest {
     @TempDir
     Path direktorij;
 
+    private SinBaseDatabase database;
     private SqliteStrankaRepository repository;
 
     @BeforeEach
     void postaviBazu() {
-        SinBaseDatabase database = new SinBaseDatabase(direktorij.resolve("sinbase.db"));
+        database = new SinBaseDatabase(direktorij.resolve("sinbase.db"));
         database.migriraj();
         repository = new SqliteStrankaRepository(database);
     }
@@ -56,6 +59,20 @@ class SqliteStrankaRepositoryTest {
         assertThatThrownBy(() -> repository.dodaj(stranka("POLISA-1", "Drugo", "Ime", null, null)))
                 .isInstanceOf(PoslovnaGreska.class)
                 .hasMessage("evidencija.stranka.broj_polise_zauzet");
+    }
+
+    @Test
+    void ogranicenjeBazeOdbijaNepostojeciKodEnuma() {
+        assertThatThrownBy(() -> dodajSiroviZapis("POLISA-ENUM", 99, "2027-01-01"))
+                .isInstanceOf(SQLException.class);
+        assertThat(repository.pronadji("POLISA-ENUM")).isEmpty();
+    }
+
+    @Test
+    void ogranicenjeBazeOdbijaNeispravanDatum() {
+        assertThatThrownBy(() -> dodajSiroviZapis("POLISA-DATUM", 2, "nije-datum"))
+                .isInstanceOf(SQLException.class);
+        assertThat(repository.pronadji("POLISA-DATUM")).isEmpty();
     }
 
     @Test
@@ -131,5 +148,30 @@ class SqliteStrankaRepositoryTest {
         return new Stranka(brojPolise, ime, prezime, telefon, OsiguravajucaKuca.EUROS,
                 VrstaVozilaStranke.PUTNICKO, "Skoda Fabia",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(12345), napomena);
+    }
+
+    private void dodajSiroviZapis(String brojPolise, int osiguravajucaKuca, String krajRegistracije)
+            throws SQLException {
+        try (var connection = database.otvoriVezu();
+             var statement = connection.prepareStatement("""
+                     INSERT INTO stranka (
+                         broj_polise, ime, prezime, broj_telefona, osiguravajuca_kuca, vrsta_vozila,
+                         ime_vozila, pocetak_registracije, kraj_registracije,
+                         cijena_registracije_fening, napomena
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     """)) {
+            statement.setString(1, brojPolise);
+            statement.setString(2, "Amina");
+            statement.setString(3, "Demo");
+            statement.setNull(4, Types.VARCHAR);
+            statement.setInt(5, osiguravajucaKuca);
+            statement.setInt(6, VrstaVozilaStranke.PUTNICKO.kod());
+            statement.setString(7, "Skoda Fabia");
+            statement.setString(8, "2026-01-01");
+            statement.setString(9, krajRegistracije);
+            statement.setLong(10, 12345);
+            statement.setNull(11, Types.VARCHAR);
+            statement.executeUpdate();
+        }
     }
 }
