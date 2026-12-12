@@ -1,4 +1,5 @@
 module sinbase.core {
+    exports ba.sinbase.core.backup;
     exports ba.sinbase.core.calc;
     exports ba.sinbase.core.alerts;
     exports ba.sinbase.core.domain;

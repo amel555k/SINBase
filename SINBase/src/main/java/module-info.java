@@ -1,5 +1,6 @@
 module devfamily.sinbase.sinbase {
     requires sinbase.core;
+    requires sinbase.persistence;
     requires javafx.controls;
     requires javafx.fxml;
 

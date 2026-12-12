@@ -1,5 +1,6 @@
 package ba.sinbase.persistence;
 
+import ba.sinbase.core.domain.RezultatIntegriteta;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
 
@@ -29,17 +30,32 @@ public final class SinBaseDatabase {
         return putanja;
     }
 
-    public void migriraj() {
+    public RezultatIntegriteta migriraj() {
         try {
             Files.createDirectories(putanja.getParent());
+            if (Files.exists(putanja) && Files.size(putanja) > 0) {
+                RezultatIntegriteta prijeMigracije = provjeriIntegritet();
+                if (!prijeMigracije.ispravno()) {
+                    throw new DatabaseGreska("Baza nije ispravna; migracija je zaustavljena.", null);
+                }
+            }
             Flyway.configure()
                     .dataSource(jdbcUrl(), null, null)
                     .locations("classpath:db/migration")
                     .load()
                     .migrate();
+            RezultatIntegriteta nakonMigracije = provjeriIntegritet();
+            if (!nakonMigracije.ispravno()) {
+                throw new DatabaseGreska("Baza nije ispravna nakon migracije.", null);
+            }
+            return nakonMigracije;
         } catch (IOException | FlywayException exception) {
             throw new DatabaseGreska("Neuspješna inicijalizacija SIN Base baze.", exception);
         }
+    }
+
+    public RezultatIntegriteta provjeriIntegritet() {
+        return SqliteIntegrityChecker.provjeri(putanja);
     }
 
     public Connection otvoriVezu() throws SQLException {
