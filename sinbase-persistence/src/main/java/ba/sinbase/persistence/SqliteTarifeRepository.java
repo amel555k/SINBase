@@ -164,6 +164,29 @@ public final class SqliteTarifeRepository implements TarifeRepository {
         });
     }
 
+    @Override
+    public List<FiksnaNaknada> pronadjiZajednickeFiksneNaknade() {
+        return izvrsi(connection -> {
+            String sql = """
+                    SELECT kod, naziv, iznos_fening
+                    FROM fiksna_naknada
+                    WHERE vrsta_vozila IS NULL AND pogon IS NULL
+                    ORDER BY redoslijed
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet result = statement.executeQuery()) {
+                List<FiksnaNaknada> naknade = new ArrayList<>();
+                while (result.next()) {
+                    naknade.add(new FiksnaNaknada(
+                            result.getString("kod"),
+                            result.getString("naziv"),
+                            new Novac(result.getLong("iznos_fening"))));
+                }
+                return List.copyOf(naknade);
+            }
+        });
+    }
+
     private Optional<Novac> pronadjiIznos(String sql, Binder binder) {
         return izvrsi(connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {

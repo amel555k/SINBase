@@ -38,6 +38,22 @@ class PostavkeServiceTest {
     }
 
     @Test
+    void vracaPojedinacnuINaknadeNaZadano() {
+        FakeNaknadeRepository repository = new FakeNaknadeRepository();
+        PostavkeService service = new PostavkeService(new FakePostavkeRepository(), repository);
+        service.azurirajIznosNaknade("taksa", new Novac(2500));
+
+        service.vratiIznosNaknadeNaZadano("taksa");
+
+        assertThat(service.ucitajFiksneNaknade()).containsExactly(
+                new FiksnaNaknada("taksa", "Taksa", new Novac(2000)));
+        service.azurirajIznosNaknade("taksa", new Novac(2500));
+        service.vratiSveNaknadeNaZadano();
+        assertThat(service.ucitajFiksneNaknade()).containsExactly(
+                new FiksnaNaknada("taksa", "Taksa", new Novac(2000)));
+    }
+
+    @Test
     void odbijaNeispravanIznosNaknadePrijeRepozitorija() {
         FakeNaknadeRepository repository = new FakeNaknadeRepository();
         PostavkeService service = new PostavkeService(new FakePostavkeRepository(), repository);
@@ -49,6 +65,17 @@ class PostavkeServiceTest {
                 .isInstanceOf(PoslovnaGreska.class)
                 .hasMessage("postavke.naknada.kod_obavezan");
         assertThat(repository.azuriranKod).isNull();
+    }
+
+    @Test
+    void odbijaPovratNaknadeBezKodaPrijeRepozitorija() {
+        FakeNaknadeRepository repository = new FakeNaknadeRepository();
+        PostavkeService service = new PostavkeService(new FakePostavkeRepository(), repository);
+
+        assertThatThrownBy(() -> service.vratiIznosNaknadeNaZadano(" "))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("postavke.naknada.kod_obavezan");
+        assertThat(repository.vracenKod).isNull();
     }
 
     @Test
@@ -76,6 +103,7 @@ class PostavkeServiceTest {
         private final List<FiksnaNaknada> naknade = new ArrayList<>(
                 List.of(new FiksnaNaknada("taksa", "Taksa", new Novac(2000))));
         private String azuriranKod;
+        private String vracenKod;
 
         @Override
         public List<FiksnaNaknada> pronadjiSve() {
@@ -87,6 +115,18 @@ class PostavkeServiceTest {
             azuriranKod = kod;
             FiksnaNaknada postojeca = naknade.getFirst();
             naknade.set(0, new FiksnaNaknada(postojeca.kod(), postojeca.naziv(), iznos));
+        }
+
+        @Override
+        public void vratiIznosNaZadano(String kod) {
+            vracenKod = kod;
+            FiksnaNaknada postojeca = naknade.getFirst();
+            naknade.set(0, new FiksnaNaknada(postojeca.kod(), postojeca.naziv(), new Novac(2000)));
+        }
+
+        @Override
+        public void vratiSveNaZadano() {
+            vratiIznosNaZadano("taksa");
         }
     }
 }

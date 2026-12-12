@@ -80,11 +80,49 @@ class SqlitePostavkeRepositoryTest {
     }
 
     @Test
+    void vracaPojedinacnuINaknadeNaZadaneIznose() throws Exception {
+        naknadeRepository.azurirajIznos("taksa", new Novac(2500));
+        naknadeRepository.azurirajIznos("tehnicki_pregled_dizel", new Novac(9900));
+
+        naknadeRepository.vratiIznosNaZadano("taksa");
+
+        assertThat(readFixedAmount("taksa")).isEqualTo(readDefaultFixedAmount("taksa"));
+        assertThat(readFixedAmount("tehnicki_pregled_dizel")).isEqualTo(9900L);
+
+        naknadeRepository.vratiSveNaZadano();
+
+        assertThat(readFixedAmount("taksa")).isEqualTo(readDefaultFixedAmount("taksa"));
+        assertThat(readFixedAmount("tehnicki_pregled_dizel"))
+                .isEqualTo(readDefaultFixedAmount("tehnicki_pregled_dizel"));
+    }
+
+    @Test
+    void pronalaziSamoZajednickeFiksneNaknadeZaKalkulator() {
+        assertThat(new SqliteTarifeRepository(database).pronadjiZajednickeFiksneNaknade())
+                .extracting(FiksnaNaknada::kod)
+                .containsExactly(
+                        "taksa",
+                        "voda",
+                        "potvrda_o_vlasnistvu",
+                        "registarske_tablice",
+                        "stiker",
+                        "saobracajna_iskaznica",
+                        "bankovna_provizija");
+    }
+
+    @Test
     void nepostojecaFiksnaNaknadaNeMijenjaBazu() {
         assertThatThrownBy(() -> naknadeRepository.azurirajIznos("nepostojeca", new Novac(100)))
                 .isInstanceOf(PoslovnaGreska.class)
                 .hasMessage("postavke.naknada.nije_pronadjena");
         assertThat(naknadeRepository.pronadjiSve()).hasSize(12);
+    }
+
+    @Test
+    void nepostojecaNaknadaSeNeMozeVratitiNaZadano() {
+        assertThatThrownBy(() -> naknadeRepository.vratiIznosNaZadano("nepostojeca"))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("postavke.naknada.nije_pronadjena");
     }
 
     @Test
@@ -118,12 +156,24 @@ class SqlitePostavkeRepositoryTest {
     }
 
     private long readDefaultFixedAmount() throws Exception {
+        return readFixedAmount("tehnicki_pregled_dizel", true);
+    }
+
+    private long readFixedAmount(String kod) throws Exception {
+        return readFixedAmount(kod, false);
+    }
+
+    private long readDefaultFixedAmount(String kod) throws Exception {
+        return readFixedAmount(kod, true);
+    }
+
+    private long readFixedAmount(String kod, boolean zadani) throws Exception {
         try (var connection = database.otvoriVezu();
              var statement = connection.prepareStatement(
-                     "SELECT zadani_iznos_fening FROM fiksna_naknada WHERE kod = ?")) {
-            statement.setString(1, "tehnicki_pregled_dizel");
+                     "SELECT iznos_fening, zadani_iznos_fening FROM fiksna_naknada WHERE kod = ?")) {
+            statement.setString(1, kod);
             try (var result = statement.executeQuery()) {
-                return result.getLong(1);
+                return result.getLong(zadani ? "zadani_iznos_fening" : "iznos_fening");
             }
         }
     }

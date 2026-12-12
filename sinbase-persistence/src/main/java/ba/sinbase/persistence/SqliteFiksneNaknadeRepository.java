@@ -58,4 +58,30 @@ public final class SqliteFiksneNaknadeRepository implements FiksneNaknadeReposit
             throw new DatabaseGreska("Greška pri ažuriranju fiksne naknade.", exception);
         }
     }
+
+    @Override
+    public void vratiIznosNaZadano(String kod) {
+        Objects.requireNonNull(kod);
+        try (Connection connection = database.otvoriVezu();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE fiksna_naknada SET iznos_fening = zadani_iznos_fening WHERE kod = ?")) {
+            statement.setString(1, kod);
+            if (statement.executeUpdate() != 1) {
+                throw new PoslovnaGreska("postavke.naknada.nije_pronadjena");
+            }
+        } catch (SQLException exception) {
+            throw new DatabaseGreska("Greška pri vraćanju fiksne naknade na zadano.", exception);
+        }
+    }
+
+    @Override
+    public void vratiSveNaZadano() {
+        try (Connection connection = database.otvoriVezu();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE fiksna_naknada SET iznos_fening = zadani_iznos_fening")) {
+            statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new DatabaseGreska("Greška pri vraćanju svih fiksnih naknada na zadano.", exception);
+        }
+    }
 }

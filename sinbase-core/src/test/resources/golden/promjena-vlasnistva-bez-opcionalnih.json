@@ -1,0 +1,14 @@
+{
+  "opis": "Promjena vlasništva bez opcionalnih naknada",
+  "izvor": "Ručno sabrano iz docs/arhitektura/seed.sql",
+  "mod": "PROMJENA_VLASNISTVA",
+  "potvrdaOVlasnistvu": false,
+  "registarskeTablice": false,
+  "polisaFening": 12345,
+  "taksaFening": 2000,
+  "saobracajnaIskaznicaFening": 500,
+  "bankovnaProvizijaFening": 1500,
+  "potvrdaOVlasnistvuFening": 0,
+  "registarskeTabliceFening": 0,
+  "ukupnoFening": 16345
+}
