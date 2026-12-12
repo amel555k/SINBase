@@ -44,4 +44,15 @@ public final class PostavkeService {
         }
         naknadeRepository.azurirajIznos(kod, iznos);
     }
+
+    public void vratiIznosNaknadeNaZadano(String kod) {
+        if (kod == null || kod.isBlank()) {
+            throw new PoslovnaGreska("postavke.naknada.kod_obavezan");
+        }
+        naknadeRepository.vratiIznosNaZadano(kod);
+    }
+
+    public void vratiSveNaknadeNaZadano() {
+        naknadeRepository.vratiSveNaZadano();
+    }
 }

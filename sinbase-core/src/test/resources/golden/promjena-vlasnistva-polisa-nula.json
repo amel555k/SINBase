@@ -1,0 +1,14 @@
+{
+  "opis": "Promjena vlasništva sa polisom od nula feninga",
+  "izvor": "Ručno sabrano iz docs/arhitektura/seed.sql",
+  "mod": "PROMJENA_VLASNISTVA",
+  "potvrdaOVlasnistvu": false,
+  "registarskeTablice": false,
+  "polisaFening": 0,
+  "taksaFening": 2000,
+  "saobracajnaIskaznicaFening": 500,
+  "bankovnaProvizijaFening": 1500,
+  "potvrdaOVlasnistvuFening": 0,
+  "registarskeTabliceFening": 0,
+  "ukupnoFening": 4000
+}

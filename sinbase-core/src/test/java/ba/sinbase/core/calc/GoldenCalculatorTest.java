@@ -3,13 +3,16 @@ package ba.sinbase.core.calc;
 import ba.sinbase.core.domain.FiksnaNaknada;
 import ba.sinbase.core.domain.Novac;
 import ba.sinbase.core.domain.Pogon;
+import ba.sinbase.core.domain.PoslovnaGreska;
 import ba.sinbase.core.domain.PutarinaObracun;
 import ba.sinbase.core.domain.PutarinaTarifa;
 import ba.sinbase.core.domain.RezultatKalkulacije;
 import ba.sinbase.core.domain.Stavka;
 import ba.sinbase.core.domain.UlazKalkulatora;
+import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
 import ba.sinbase.core.domain.VrstaVozila;
 import ba.sinbase.core.port.TarifeRepository;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -28,6 +31,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GoldenCalculatorTest {
     private static final Pattern POLJE = Pattern.compile(
@@ -38,7 +42,12 @@ class GoldenCalculatorTest {
     void izracunavaSveKomponenteIzGoldenPrimjera(String naziv, Map<String, String> primjer) {
         KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
                 new PrimjerTarife(primjer), Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
-                new PutarinaStrategija(PutarinaObracun.valueOf(primjer.get("putarinaObracun"))));
+                new PutarinaStrategija(PutarinaObracun.valueOf(
+                        primjer.getOrDefault("putarinaObracun", "UKUPNO"))));
+        if ("PROMJENA_VLASNISTVA".equals(primjer.get("mod"))) {
+            izracunajPromjenuVlasnistva(kalkulator, naziv, primjer);
+            return;
+        }
         UlazKalkulatora ulaz = new UlazKalkulatora(
                 VrstaVozila.valueOf(primjer.get("vrsta")),
                 Pogon.valueOf(primjer.get("pogon")),
@@ -79,6 +88,42 @@ class GoldenCalculatorTest {
         assertThat(rezultat.ukupno().fening())
                 .as("ukupno (%s)", naziv)
                 .isEqualTo(broj(primjer, "ukupno"));
+    }
+
+    @Test
+    void odbijaNegativanIznosPoliseKodPromjeneVlasnistva() {
+        KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
+                new PrimjerTarife(Map.of()),
+                Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
+                new PutarinaStrategija(PutarinaObracun.UKUPNO));
+
+        assertThatThrownBy(() -> kalkulator.izracunaj(
+                new UlazPromjeneVlasnistva(false, false, new Novac(-1))))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.unos.neispravan");
+        assertThatThrownBy(() -> kalkulator.izracunaj(
+                new UlazPromjeneVlasnistva(false, false, null)))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.unos.neispravan");
+    }
+
+    private static void izracunajPromjenuVlasnistva(
+            KalkulatorRegistracije kalkulator, String naziv, Map<String, String> primjer) {
+        UlazPromjeneVlasnistva ulaz = new UlazPromjeneVlasnistva(
+                Boolean.parseBoolean(primjer.get("potvrdaOVlasnistvu")),
+                Boolean.parseBoolean(primjer.get("registarskeTablice")),
+                new Novac(broj(primjer, "polisaFening")));
+        RezultatKalkulacije rezultat = kalkulator.izracunaj(ulaz);
+
+        assertIznos(rezultat, "taksa", primjer, "taksaFening");
+        assertIznos(rezultat, "saobracajna_iskaznica", primjer, "saobracajnaIskaznicaFening");
+        assertIznos(rezultat, "bankovna_provizija", primjer, "bankovnaProvizijaFening");
+        assertOpcionalniIznos(rezultat, "potvrda_o_vlasnistvu", primjer, "potvrdaOVlasnistvuFening");
+        assertOpcionalniIznos(rezultat, "registarske_tablice", primjer, "registarskeTabliceFening");
+        assertIznos(rezultat, "polisa", primjer, "polisaFening");
+        assertThat(rezultat.ukupno().fening())
+                .as("ukupno (%s)", naziv)
+                .isEqualTo(broj(primjer, "ukupnoFening"));
     }
 
     private static Stream<org.junit.jupiter.params.provider.Arguments> goldenPrimjeri()
@@ -124,6 +169,20 @@ class GoldenCalculatorTest {
         assertThat(stavka.iznos().fening())
                 .as("%s", kod)
                 .isEqualTo(broj(primjer, ocekivanoPolje));
+    }
+
+    private static void assertOpcionalniIznos(
+            RezultatKalkulacije rezultat, String kod, Map<String, String> primjer, String ocekivanoPolje) {
+        long ocekivano = broj(primjer, ocekivanoPolje);
+        List<Stavka> stavke = rezultat.stavke().stream()
+                .filter(item -> item.kod().equals(kod))
+                .toList();
+        if (ocekivano == 0) {
+            assertThat(stavke).as("%s nije uključena", kod).isEmpty();
+        } else {
+            assertThat(stavke).as("%s", kod).hasSize(1);
+            assertThat(stavke.getFirst().iznos().fening()).isEqualTo(ocekivano);
+        }
     }
 
     private static final class PrimjerTarife implements TarifeRepository {
@@ -200,6 +259,24 @@ class GoldenCalculatorTest {
                 rezultat.add(new FiksnaNaknada("amk_teretno", "AMK", new Novac(1500)));
             }
             return rezultat;
+        }
+
+        @Override
+        public List<FiksnaNaknada> pronadjiZajednickeFiksneNaknade() {
+            return List.of(
+                    new FiksnaNaknada("taksa", "Taksa", new Novac(broj(primjer, "taksaFening"))),
+                    new FiksnaNaknada(
+                            "potvrda_o_vlasnistvu", "Potvrda o vlasništvu",
+                            new Novac(broj(primjer, "potvrdaOVlasnistvuFening"))),
+                    new FiksnaNaknada(
+                            "registarske_tablice", "Registarske tablice",
+                            new Novac(broj(primjer, "registarskeTabliceFening"))),
+                    new FiksnaNaknada(
+                            "saobracajna_iskaznica", "Saobraćajna iskaznica",
+                            new Novac(broj(primjer, "saobracajnaIskaznicaFening"))),
+                    new FiksnaNaknada(
+                            "bankovna_provizija", "Bankovna provizija",
+                            new Novac(broj(primjer, "bankovnaProvizijaFening"))));
         }
     }
 }

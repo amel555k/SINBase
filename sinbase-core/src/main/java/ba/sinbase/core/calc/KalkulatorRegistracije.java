@@ -9,6 +9,7 @@ import ba.sinbase.core.domain.PutarinaTarifa;
 import ba.sinbase.core.domain.RezultatKalkulacije;
 import ba.sinbase.core.domain.Stavka;
 import ba.sinbase.core.domain.UlazKalkulatora;
+import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
 import ba.sinbase.core.domain.VrstaVozila;
 import ba.sinbase.core.port.TarifeRepository;
 
@@ -72,6 +73,38 @@ public final class KalkulatorRegistracije {
 
         Novac ukupno = stavke.stream().map(Stavka::iznos).reduce(new Novac(0), Novac::plus);
         return new RezultatKalkulacije(stavke, ukupno);
+    }
+
+    public RezultatKalkulacije izracunaj(UlazPromjeneVlasnistva ulaz) {
+        Objects.requireNonNull(ulaz, "ulaz");
+        if (ulaz.iznosPolise() == null || ulaz.iznosPolise().fening() < 0) {
+            throw new PoslovnaGreska("kalkulator.unos.neispravan");
+        }
+
+        List<FiksnaNaknada> zajednickeNaknade = tarife.pronadjiZajednickeFiksneNaknade();
+        List<Stavka> stavke = new ArrayList<>();
+        dodajFiksnuNaknadu(stavke, zajednickeNaknade, "taksa");
+        dodajFiksnuNaknadu(stavke, zajednickeNaknade, "saobracajna_iskaznica");
+        if (ulaz.potvrdaOVlasnistvu()) {
+            dodajFiksnuNaknadu(stavke, zajednickeNaknade, "potvrda_o_vlasnistvu");
+        }
+        if (ulaz.registarskeTablice()) {
+            dodajFiksnuNaknadu(stavke, zajednickeNaknade, "registarske_tablice");
+        }
+        dodajFiksnuNaknadu(stavke, zajednickeNaknade, "bankovna_provizija");
+        stavke.add(new Stavka("polisa", "Polisa", ulaz.iznosPolise(), "Ručni unos"));
+
+        Novac ukupno = stavke.stream().map(Stavka::iznos).reduce(new Novac(0), Novac::plus);
+        return new RezultatKalkulacije(stavke, ukupno);
+    }
+
+    private void dodajFiksnuNaknadu(
+            List<Stavka> stavke, List<FiksnaNaknada> naknade, String kod) {
+        FiksnaNaknada naknada = naknade.stream()
+                .filter(item -> item.kod().equals(kod))
+                .findFirst()
+                .orElseThrow(() -> new PoslovnaGreska("kalkulator.tarifa.fiksna_naknada_nedostupna"));
+        stavke.add(new Stavka(naknada.kod(), naknada.naziv(), naknada.iznos(), "Fiksne naknade"));
     }
 
     private void dodajFiksneNaknade(List<Stavka> stavke, UlazKalkulatora ulaz) {

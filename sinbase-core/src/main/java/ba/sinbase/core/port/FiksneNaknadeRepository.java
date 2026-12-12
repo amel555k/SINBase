@@ -9,4 +9,8 @@ public interface FiksneNaknadeRepository {
     List<FiksnaNaknada> pronadjiSve();
 
     void azurirajIznos(String kod, Novac iznos);
+
+    void vratiIznosNaZadano(String kod);
+
+    void vratiSveNaZadano();
 }

@@ -21,4 +21,6 @@ public interface TarifeRepository {
     Optional<Novac> pronadjiPorez(int zapreminaCm3, int starostGodina);
 
     List<FiksnaNaknada> pronadjiFiksneNaknade(Integer vrstaVozila, int pogon);
+
+    List<FiksnaNaknada> pronadjiZajednickeFiksneNaknade();
 }
