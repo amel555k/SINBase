@@ -26,7 +26,7 @@
         </dependency>
         <dependency>
             <groupId>ba.sinbase</groupId>
-            <artifactId>sinbase-persistence</artifactId>
+            <artifactId>sinbase-context</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
