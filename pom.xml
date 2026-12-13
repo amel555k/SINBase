@@ -13,6 +13,7 @@
         <module>sinbase-core</module>
         <module>sinbase-forms</module>
         <module>sinbase-persistence</module>
+        <module>sinbase-context</module>
         <module>sinbase-cli</module>
         <module>SINBase</module>
     </modules>

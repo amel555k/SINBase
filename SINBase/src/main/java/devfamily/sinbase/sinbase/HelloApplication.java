@@ -1,8 +1,6 @@
 package devfamily.sinbase.sinbase;
 
-import ba.sinbase.core.backup.RezervneKopijeService;
-import ba.sinbase.persistence.SinBaseDatabase;
-import ba.sinbase.persistence.SqliteRezervneKopijeRepository;
+import ba.sinbase.context.SinBaseContext;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -11,14 +9,11 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class HelloApplication extends Application {
-    private RezervneKopijeService rezervneKopijeService;
+    private SinBaseContext context;
 
     @Override
     public void init() {
-        SinBaseDatabase database = SinBaseDatabase.podrazumijevana();
-        database.migriraj();
-        rezervneKopijeService = new RezervneKopijeService(
-                new SqliteRezervneKopijeRepository(database));
+        context = SinBaseContext.otvori();
     }
 
     @Override
@@ -32,8 +27,8 @@ public class HelloApplication extends Application {
 
     @Override
     public void stop() {
-        if (rezervneKopijeService != null) {
-            rezervneKopijeService.napraviAutomatskuKopiju();
+        if (context != null) {
+            context.close();
         }
     }
 }
