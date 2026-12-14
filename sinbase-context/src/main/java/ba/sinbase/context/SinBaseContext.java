@@ -19,6 +19,7 @@ import ba.sinbase.persistence.SqliteRezervneKopijeRepository;
 import ba.sinbase.persistence.SqliteStrankaRepository;
 import ba.sinbase.persistence.SqliteTarifeRepository;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Objects;
@@ -29,6 +30,7 @@ public final class SinBaseContext implements AutoCloseable {
     // TODO(SRS-Q1): Potvrditi s klijentom da li se koristi Ukupno ili dijelovi 60% i 40%.
 
     private final Path putanjaBaze;
+    private final DnevnikAplikacije dnevnik;
     private final KalkulatorRegistracije kalkulator;
     private final ObrasciService obrasci;
     private final PonudaService ponude;
@@ -38,16 +40,24 @@ public final class SinBaseContext implements AutoCloseable {
     private final RezervneKopijeService rezervneKopije;
     private boolean zatvoren;
 
-    private SinBaseContext(Path putanjaBaze, Clock clock) {
+    private SinBaseContext(Path putanjaBaze, Clock clock, Path direktorijDnevnika) {
         this.putanjaBaze = putanjaBaze.toAbsolutePath().normalize();
         Objects.requireNonNull(clock);
+        try {
+            dnevnik = DnevnikAplikacije.otvori(direktorijDnevnika);
+        } catch (IOException exception) {
+            throw new SinBaseContextException(
+                    "Nije moguće pripremiti dnevnik dijagnostike.", exception);
+        }
 
         SinBaseDatabase database = new SinBaseDatabase(this.putanjaBaze);
         try {
             database.migriraj();
         } catch (DatabaseGreska exception) {
+            dnevnik.evidentirajGresku(exception);
+            dnevnik.close();
             throw new SinBaseContextException(
-                    "SIN Base nije mogao pripremiti bazu: " + exception.getMessage(), exception);
+                    "Nije moguće pokrenuti SIN Base zbog greške u bazi.", exception);
         }
 
         SqliteTarifeRepository tarife = new SqliteTarifeRepository(database);
@@ -70,7 +80,9 @@ public final class SinBaseContext implements AutoCloseable {
         Path putanja = konfiguriranaPutanja == null || konfiguriranaPutanja.isBlank()
                 ? SinBaseDatabase.podrazumijevana().putanja()
                 : Path.of(konfiguriranaPutanja);
-        return otvori(putanja, Clock.systemDefaultZone());
+        Path direktorijAplikacije = SinBaseDatabase.podrazumijevana().putanja().getParent();
+        return new SinBaseContext(
+                putanja, Clock.systemDefaultZone(), direktorijAplikacije.resolve("logs"));
     }
 
     public static SinBaseContext otvori(Path putanjaBaze) {
@@ -80,11 +92,16 @@ public final class SinBaseContext implements AutoCloseable {
     public static SinBaseContext otvori(Path putanjaBaze, Clock clock) {
         return new SinBaseContext(
                 Objects.requireNonNull(putanjaBaze, "putanjaBaze"),
-                Objects.requireNonNull(clock, "clock"));
+                Objects.requireNonNull(clock, "clock"),
+                putanjaBaze.toAbsolutePath().normalize().getParent().resolve("logs"));
     }
 
     public Path putanjaBaze() {
         return putanjaBaze;
+    }
+
+    public DnevnikAplikacije dnevnik() {
+        return dnevnik;
     }
 
     public KalkulatorRegistracije kalkulator() {
@@ -123,10 +140,11 @@ public final class SinBaseContext implements AutoCloseable {
         try {
             rezervneKopije.napraviAutomatskuKopiju();
         } catch (DatabaseGreska exception) {
+            dnevnik.evidentirajGresku(exception);
             throw new SinBaseContextException(
-                    "Automatska sigurnosna kopija baze nije uspjela: " + exception.getMessage(),
-                    exception);
+                    "Automatska sigurnosna kopija baze nije uspjela.", exception);
         }
         zatvoren = true;
+        dnevnik.close();
     }
 }

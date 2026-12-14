@@ -60,10 +60,30 @@ byte[] pdfPromjene = context.ponude().generisi(
 
 Ako unos nedostaje ili stavke ne odgovaraju ukupnom iznosu, servis baca
 `PoslovnaGreska` s ključem `ponuda.unos.obavezan` ili
-`ponuda.rezultat.neispravan`. Greška PDFBox/fonta postaje
-`ponuda.pdf.generisanje_neuspjesno`; uzrok ostaje u izuzetku. UI treba mapirati
-ključ na korisničku poruku i ne otvarati pregled/štampu kada generisanje ne
-uspije. Servis ne obrađuje grešku tiho i ne ostavlja privremeni PDF fajl.
+`ponuda.rezultat.neispravan`. UI prikazuje `PoslovnaGreska.porukaKorisniku()`;
+greška PDFBox/fonta ostaje tehnički izuzetak, pa je UI logira i prikazuje opštu
+poruku opisanu u odjeljku o greškama. Pregled/štampa se ne otvara kada generisanje
+ne uspije. Servis ne obrađuje grešku tiho i ne ostavlja privremeni PDF fajl.
+
+## Greške i dijagnostičko logovanje
+
+`PoslovnaGreska` sadrži stabilan `kljucPoruke()` i bosansku
+`porukaKorisniku()`. UI hvata tu grešku odvojeno i prikazuje samo korisničku
+poruku, bez ključa ili uzroka. Tehničke greške (uključujući SQL i IO) UI hvata
+kao neočekivane izuzetke, upisuje preko `context.dnevnik().evidentirajGresku()`
+i prikazuje `PorukeZaKorisnika.za(greska)`, odnosno opštu poruku. Kontekst
+sam logira greške migracije pri pokretanju i automatskog backupa pri gašenju,
+prije nego što izuzetak izađe prema UI-ju. Greške validacije ne upisivati u
+dnevnik. Ne prikazivati `getMessage()`, stack trace, uzrok ili SQL detalje korisniku.
+
+Dnevnik se nalazi na `%LOCALAPPDATA%/SinBase/logs` na ciljnom Windows računaru,
+a u razvoju bez `LOCALAPPDATA` na `~/.sinbase/logs`. Kod eksplicitno otvorenog
+konteksta s prilagođenom bazom (npr. u testu) koristi se `logs` pored te baze.
+Fajlovi `sinbase-0.log` do `sinbase-4.log` rotiraju se na 1 MiB, uz najviše pet
+fajlova. U dnevnik se zapisuju tipovi izuzetaka i stack
+frameovi, nikada exception poruke, SQL tekst ili parametri. Tako lični podaci
+koji bi mogli biti ugrađeni u tehničku poruku ne ulaze u log. Neuhvaćene
+izuzetke bilježi default uncaught-exception handler. Nema audit traga.
 
 ## Gašenje
 

@@ -17,7 +17,9 @@ public final class EvidencijaStranakaService {
     }
 
     public Stranka dodaj(Stranka stranka) {
-        Objects.requireNonNull(stranka);
+        if (stranka == null) {
+            throw new PoslovnaGreska("evidencija.stranka.podaci_obavezni");
+        }
         if (repository.pronadji(stranka.brojPolise()).isPresent()) {
             throw new PoslovnaGreska("evidencija.stranka.broj_polise_zauzet");
         }
@@ -26,8 +28,12 @@ public final class EvidencijaStranakaService {
     }
 
     public Stranka azuriraj(String stariBrojPolise, Stranka stranka) {
-        Objects.requireNonNull(stariBrojPolise);
-        Objects.requireNonNull(stranka);
+        if (stariBrojPolise == null || stariBrojPolise.isBlank()) {
+            throw new PoslovnaGreska("evidencija.stranka.broj_polise_obavezan");
+        }
+        if (stranka == null) {
+            throw new PoslovnaGreska("evidencija.stranka.podaci_obavezni");
+        }
         if (repository.pronadji(stariBrojPolise).isEmpty()) {
             throw new PoslovnaGreska("evidencija.stranka.nije_pronadjena");
         }
@@ -40,18 +46,33 @@ public final class EvidencijaStranakaService {
     }
 
     public Optional<Stranka> pronadji(String brojPolise) {
-        return repository.pronadji(Objects.requireNonNull(brojPolise));
+        if (brojPolise == null || brojPolise.isBlank()) {
+            throw new PoslovnaGreska("evidencija.stranka.broj_polise_obavezan");
+        }
+        return repository.pronadji(brojPolise);
     }
 
     public List<Stranka> pronadjiSve(SortiranjeStranaka sortiranje) {
-        return repository.pronadjiSve(Objects.requireNonNull(sortiranje));
+        if (sortiranje == null) {
+            throw new PoslovnaGreska("evidencija.stranka.podaci_obavezni");
+        }
+        return repository.pronadjiSve(sortiranje);
     }
 
     public List<Stranka> pretrazi(String izraz, SortiranjeStranaka sortiranje) {
-        return repository.pretrazi(Objects.requireNonNull(izraz), Objects.requireNonNull(sortiranje));
+        if (izraz == null || izraz.isBlank()) {
+            throw new PoslovnaGreska("evidencija.stranka.pretraga_obavezna");
+        }
+        if (sortiranje == null) {
+            throw new PoslovnaGreska("evidencija.stranka.podaci_obavezni");
+        }
+        return repository.pretrazi(izraz, sortiranje);
     }
 
     public boolean obrisi(String brojPolise) {
-        return repository.obrisi(Objects.requireNonNull(brojPolise));
+        if (brojPolise == null || brojPolise.isBlank()) {
+            throw new PoslovnaGreska("evidencija.stranka.broj_polise_obavezan");
+        }
+        return repository.obrisi(brojPolise);
     }
 }

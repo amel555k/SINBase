@@ -132,7 +132,8 @@ class SinBaseContextTest {
 
         assertThatThrownBy(() -> SinBaseContext.otvori(putanjaBaze, CLOCK))
                 .isInstanceOf(SinBaseContextException.class)
-                .hasMessageContaining("SIN Base nije mogao pripremiti bazu")
-                .hasMessageContaining("Baza nije ispravna");
+                .hasMessage("Nije moguće pokrenuti SIN Base zbog greške u bazi.")
+                .satisfies(greska -> assertThat(PorukeZaKorisnika.za(greska))
+                        .isEqualTo("Došlo je do greške. Pokušajte ponovo. Ako se problem nastavi, obratite se administratoru."));
     }
 }

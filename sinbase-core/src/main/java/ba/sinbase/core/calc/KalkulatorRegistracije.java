@@ -32,7 +32,9 @@ public final class KalkulatorRegistracije {
     }
 
     public RezultatKalkulacije izracunaj(UlazKalkulatora ulaz) {
-        Objects.requireNonNull(ulaz, "ulaz");
+        if (ulaz == null) {
+            throw new PoslovnaGreska("kalkulator.unos.obavezan");
+        }
         validiraj(ulaz);
 
         int starost = Year.now(clock).getValue() - ulaz.godinaProizvodnje();
@@ -76,7 +78,9 @@ public final class KalkulatorRegistracije {
     }
 
     public RezultatKalkulacije izracunaj(UlazPromjeneVlasnistva ulaz) {
-        Objects.requireNonNull(ulaz, "ulaz");
+        if (ulaz == null) {
+            throw new PoslovnaGreska("kalkulator.unos.obavezan");
+        }
         if (ulaz.iznosPolise() == null || ulaz.iznosPolise().fening() < 0) {
             throw new PoslovnaGreska("kalkulator.unos.neispravan");
         }
