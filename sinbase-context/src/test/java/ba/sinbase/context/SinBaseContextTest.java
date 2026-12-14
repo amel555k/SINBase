@@ -2,14 +2,19 @@ package ba.sinbase.context;
 
 import ba.sinbase.core.domain.Pogon;
 import ba.sinbase.core.domain.PutarinaObracun;
+import ba.sinbase.core.domain.Novac;
 import ba.sinbase.core.domain.Stavka;
 import ba.sinbase.core.domain.UlazKalkulatora;
+import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
 import ba.sinbase.core.domain.VrstaVozila;
+import ba.sinbase.core.ponude.ZahtjevPonudePromjenaVlasnistva;
+import ba.sinbase.core.ponude.ZahtjevPonudeRegistracija;
 import ba.sinbase.core.settings.Postavke;
 import ba.sinbase.core.settings.RezimPrikaza;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -80,6 +85,43 @@ class SinBaseContextTest {
             assertThat(drugi.postavke().ucitajPostavke())
                     .isEqualTo(new Postavke(45, RezimPrikaza.NOCNI));
             assertThat(drugi.postavke().ucitajFiksneNaknade()).isNotEmpty();
+        }
+    }
+
+    @Test
+    void ponudeObaRejimaSadrzeUkupniIznosIzKalkulatora() throws Exception {
+        try (SinBaseContext context = SinBaseContext.otvori(direktorij.resolve("ponuda.db"), CLOCK)) {
+            UlazKalkulatora registracija = new UlazKalkulatora(
+                    VrstaVozila.PUTNICKO,
+                    Pogon.BENZIN,
+                    2021,
+                    1598,
+                    81,
+                    null,
+                    null,
+                    null,
+                    null,
+                    6,
+                    false,
+                    PutarinaObracun.UKUPNO,
+                    true,
+                    true,
+                    true);
+            var rezultatRegistracije = context.kalkulator().izracunaj(registracija);
+            byte[] pdfRegistracije = context.ponude().generisi(
+                    new ZahtjevPonudeRegistracija(registracija, rezultatRegistracije));
+            assertThat(new String(pdfRegistracije, 0, 5, StandardCharsets.US_ASCII))
+                    .isEqualTo("%PDF-");
+
+            UlazPromjeneVlasnistva promjena =
+                    new UlazPromjeneVlasnistva(true, true, new Novac(10_000));
+            var rezultatPromjene = context.kalkulator().izracunaj(promjena);
+            byte[] pdfPromjene = context.ponude().generisi(
+                    new ZahtjevPonudePromjenaVlasnistva(
+                            promjena, "DEMO-Škoda Fabia", rezultatPromjene));
+            assertThat(new String(pdfPromjene, 0, 5, StandardCharsets.US_ASCII))
+                    .isEqualTo("%PDF-");
+            assertThat(pdfPromjene).isNotEmpty();
         }
     }
 

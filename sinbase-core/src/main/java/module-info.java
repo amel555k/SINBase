@@ -6,5 +6,6 @@ module sinbase.core {
     exports ba.sinbase.core.evidencija;
     exports ba.sinbase.core.forms;
     exports ba.sinbase.core.port;
+    exports ba.sinbase.core.ponude;
     exports ba.sinbase.core.settings;
 }
