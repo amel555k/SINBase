@@ -7,8 +7,10 @@ import ba.sinbase.core.calc.PutarinaStrategija;
 import ba.sinbase.core.domain.PutarinaObracun;
 import ba.sinbase.core.evidencija.EvidencijaStranakaService;
 import ba.sinbase.core.forms.ObrasciService;
+import ba.sinbase.core.ponude.PonudaService;
 import ba.sinbase.core.settings.PostavkeService;
 import ba.sinbase.forms.PdfBoxGeneratorPdfObrasca;
+import ba.sinbase.forms.PdfBoxGeneratorPdfPonude;
 import ba.sinbase.persistence.DatabaseGreska;
 import ba.sinbase.persistence.SinBaseDatabase;
 import ba.sinbase.persistence.SqliteFiksneNaknadeRepository;
@@ -29,6 +31,7 @@ public final class SinBaseContext implements AutoCloseable {
     private final Path putanjaBaze;
     private final KalkulatorRegistracije kalkulator;
     private final ObrasciService obrasci;
+    private final PonudaService ponude;
     private final EvidencijaStranakaService evidencija;
     private final PostavkeService postavke;
     private final ObavjestenjaService obavjestenja;
@@ -55,6 +58,7 @@ public final class SinBaseContext implements AutoCloseable {
         kalkulator = new KalkulatorRegistracije(
                 tarife, clock, new PutarinaStrategija(ZADANI_OBRACUN_PUTARINE));
         obrasci = new ObrasciService(new PdfBoxGeneratorPdfObrasca());
+        ponude = new PonudaService(new PdfBoxGeneratorPdfPonude(), clock);
         evidencija = new EvidencijaStranakaService(stranke);
         postavke = new PostavkeService(postavkeRepository, naknade);
         obavjestenja = new ObavjestenjaService(stranke, postavkeRepository, clock);
@@ -89,6 +93,10 @@ public final class SinBaseContext implements AutoCloseable {
 
     public ObrasciService obrasci() {
         return obrasci;
+    }
+
+    public PonudaService ponude() {
+        return ponude;
     }
 
     public EvidencijaStranakaService evidencija() {
