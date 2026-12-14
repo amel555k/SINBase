@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko vozilo, benzin, 1397 cm3, 44 kW, proizvodnja 2002, P6",
+  "izvor": "docs/arhitektura/PravilaKalkulatora.md, primjer prvog izracuna",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "BENZIN",
+    "godinaProizvodnje": 2002,
+    "zapreminaCm3": 1397,
+    "snagaKw": 44,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 6000,
+    "putarina60Fening": 3600,
+    "putarina40Fening": 2400,
+    "zastitaOkolineFening": 1995,
+    "polisaFening": 42100,
+    "porezFening": 3000
+  },
+  "ocekivano": {
+    "putarina_60": 3600,
+    "putarina_40": 2400,
+    "zastita_okoline": 1995,
+    "fiksne": 18500,
+    "polisa": 42100,
+    "porez": 3000,
+    "ukupno": 71595
+  }
+}

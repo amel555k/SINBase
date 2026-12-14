@@ -1,0 +1,37 @@
+{
+  "opis": "Autobus M3, dizel, tri osovine, 15000 kg, 15 registrovanih mjesta, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql (putarina tabela 10, zastita tabela 17, AO tabela 20 i fiksne naknade)",
+  "ulaz": {
+    "vrsta": "AUTOBUS",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 15000,
+    "masa": 15000,
+    "osovine": 3,
+    "mjesta": 15,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 10,
+    "putarinaUkupnoFening": 29940,
+    "putarina60Fening": 17964,
+    "putarina40Fening": 11976,
+    "zastitaOkolineFening": 10260,
+    "premijaFiksnaFening": 171600,
+    "premijaPoMjestuFening": 1800
+  },
+  "ocekivano": {
+    "putarina_60": 17964,
+    "putarina_40": 11976,
+    "zastita_okoline": 10260,
+    "fiksne": 18100,
+    "polisa_fiksna": 171600,
+    "polisa_po_mjestu": 27000,
+    "ukupno": 256900
+  }
+}

@@ -1,0 +1,213 @@
+package ba.sinbase.persistence;
+
+import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
+import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.SmjerSortiranja;
+import ba.sinbase.core.domain.SortiranjeStranaka;
+import ba.sinbase.core.domain.Stranka;
+import ba.sinbase.core.port.StrankaRepository;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+public final class SqliteStrankaRepository implements StrankaRepository {
+    private static final String KOLONE = """
+            broj_polise, ime, prezime, broj_telefona, osiguravajuca_kuca, vrsta_vozila,
+            ime_vozila, pocetak_registracije, kraj_registracije, cijena_registracije_fening, napomena
+            """;
+
+    private final SinBaseDatabase database;
+
+    public SqliteStrankaRepository(SinBaseDatabase database) {
+        this.database = Objects.requireNonNull(database);
+    }
+
+    @Override
+    public void dodaj(Stranka stranka) {
+        Objects.requireNonNull(stranka);
+        izvrsi(connection -> {
+            String sql = """
+                    INSERT INTO stranka (
+                        broj_polise, ime, prezime, broj_telefona, osiguravajuca_kuca, vrsta_vozila,
+                        ime_vozila, pocetak_registracije, kraj_registracije,
+                        cijena_registracije_fening, napomena
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                bind(statement, stranka, 1);
+                statement.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void azuriraj(String stariBrojPolise, Stranka stranka) {
+        Objects.requireNonNull(stariBrojPolise);
+        Objects.requireNonNull(stranka);
+        izvrsi(connection -> {
+            String sql = """
+                    UPDATE stranka
+                    SET broj_polise = ?, ime = ?, prezime = ?, broj_telefona = ?,
+                        osiguravajuca_kuca = ?, vrsta_vozila = ?, ime_vozila = ?,
+                        pocetak_registracije = ?, kraj_registracije = ?,
+                        cijena_registracije_fening = ?, napomena = ?
+                    WHERE broj_polise = ?
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                bind(statement, stranka, 1);
+                statement.setString(12, stariBrojPolise);
+                if (statement.executeUpdate() == 0) {
+                    throw new PoslovnaGreska("evidencija.stranka.nije_pronadjena");
+                }
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public Optional<Stranka> pronadji(String brojPolise) {
+        Objects.requireNonNull(brojPolise);
+        return izvrsi(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT " + KOLONE + " FROM stranka WHERE broj_polise = ?")) {
+                statement.setString(1, brojPolise);
+                try (ResultSet red = statement.executeQuery()) {
+                    return red.next() ? Optional.of(StrankaMapper.izReda(red)) : Optional.empty();
+                }
+            }
+        });
+    }
+
+    @Override
+    public List<Stranka> pronadjiSve(SortiranjeStranaka sortiranje) {
+        Objects.requireNonNull(sortiranje);
+        return pronadjiPoUpitu(null, sortiranje);
+    }
+
+    @Override
+    public List<Stranka> pretrazi(String izraz, SortiranjeStranaka sortiranje) {
+        Objects.requireNonNull(izraz);
+        Objects.requireNonNull(sortiranje);
+        return pronadjiPoUpitu(izraz, sortiranje);
+    }
+
+    @Override
+    public boolean obrisi(String brojPolise) {
+        Objects.requireNonNull(brojPolise);
+        return izvrsi(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "DELETE FROM stranka WHERE broj_polise = ?")) {
+                statement.setString(1, brojPolise);
+                return statement.executeUpdate() > 0;
+            }
+        });
+    }
+
+    private List<Stranka> pronadjiPoUpitu(String izraz, SortiranjeStranaka sortiranje) {
+        return izvrsi(connection -> {
+            boolean pretraga = izraz != null;
+            String sql = "SELECT " + KOLONE + " FROM stranka"
+                    + (pretraga ? """
+                             WHERE broj_polise LIKE ? ESCAPE '!'
+                               OR ime LIKE ? ESCAPE '!'
+                               OR prezime LIKE ? ESCAPE '!'
+                            """ : "")
+                    + " ORDER BY " + kolona(sortiranje.polje())
+                    + smjer(sortiranje.smjer())
+                    + ", broj_polise COLLATE NOCASE ASC";
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                if (pretraga) {
+                    String obrazac = "%" + escapeLike(izraz) + "%";
+                    statement.setString(1, obrazac);
+                    statement.setString(2, obrazac);
+                    statement.setString(3, obrazac);
+                }
+                try (ResultSet redovi = statement.executeQuery()) {
+                    List<Stranka> stranke = new ArrayList<>();
+                    while (redovi.next()) {
+                        stranke.add(StrankaMapper.izReda(redovi));
+                    }
+                    return List.copyOf(stranke);
+                }
+            }
+        });
+    }
+
+    private void bind(PreparedStatement statement, Stranka stranka, int pocetniParametar)
+            throws SQLException {
+        statement.setString(pocetniParametar, stranka.brojPolise());
+        statement.setString(pocetniParametar + 1, stranka.ime());
+        statement.setString(pocetniParametar + 2, stranka.prezime());
+        nullableString(statement, pocetniParametar + 3, stranka.brojTelefona());
+        statement.setInt(pocetniParametar + 4, stranka.osiguravajucaKuca().kod());
+        statement.setInt(pocetniParametar + 5, stranka.vrstaVozila().kod());
+        statement.setString(pocetniParametar + 6, stranka.imeVozila());
+        statement.setString(pocetniParametar + 7, stranka.pocetakRegistracije().toString());
+        statement.setString(pocetniParametar + 8, stranka.krajRegistracije().toString());
+        statement.setLong(pocetniParametar + 9, stranka.cijenaRegistracije().fening());
+        nullableString(statement, pocetniParametar + 10, stranka.napomena());
+    }
+
+    private void nullableString(PreparedStatement statement, int indeks, String vrijednost)
+            throws SQLException {
+        if (vrijednost == null) {
+            statement.setNull(indeks, Types.VARCHAR);
+        } else {
+            statement.setString(indeks, vrijednost);
+        }
+    }
+
+    private String kolona(PoljeSortiranjaStranaka polje) {
+        return switch (polje) {
+            case BROJ_POLISE -> "broj_polise COLLATE NOCASE";
+            case IME -> "ime COLLATE NOCASE";
+            case PREZIME -> "prezime COLLATE NOCASE";
+            case BROJ_TELEFONA -> "broj_telefona";
+            case OSIGURAVAJUCA_KUCA -> "osiguravajuca_kuca";
+            case VRSTA_VOZILA -> "vrsta_vozila";
+            case IME_VOZILA -> "ime_vozila COLLATE NOCASE";
+            case POCETAK_REGISTRACIJE -> "pocetak_registracije";
+            case KRAJ_REGISTRACIJE -> "kraj_registracije";
+            case CIJENA_REGISTRACIJE -> "cijena_registracije_fening";
+            case NAPOMENA -> "napomena COLLATE NOCASE";
+        };
+    }
+
+    private String smjer(SmjerSortiranja smjer) {
+        return smjer == SmjerSortiranja.RASTUCE ? " ASC" : " DESC";
+    }
+
+    private String escapeLike(String izraz) {
+        return izraz.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
+
+    private <T> T izvrsi(SqlFunction<Connection, T> upit) {
+        try (Connection connection = database.otvoriVezu()) {
+            return upit.apply(connection);
+        } catch (SQLException exception) {
+            if (jeDuplikatBrojaPolise(exception)) {
+                throw new PoslovnaGreska("evidencija.stranka.broj_polise_zauzet", exception);
+            }
+            throw new DatabaseGreska("Greška pri radu s evidencijom stranaka.", exception);
+        }
+    }
+
+    private boolean jeDuplikatBrojaPolise(SQLException exception) {
+        return exception.getErrorCode() == 19
+                && exception.getMessage() != null
+                && exception.getMessage().contains("stranka.broj_polise");
+    }
+
+    @FunctionalInterface
+    private interface SqlFunction<T, R> {
+        R apply(T value) throws SQLException;
+    }
+}

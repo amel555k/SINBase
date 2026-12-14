@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko vozilo, dizel, otvoreni raspon putarine iznad 2500 cm3, 111 kW, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabela 1, 15, 16 i 21",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2021,
+    "zapreminaCm3": 3001,
+    "snagaKw": 111,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 21000,
+    "putarina60Fening": 12600,
+    "putarina40Fening": 8400,
+    "zastitaOkolineFening": 1620,
+    "polisaFening": 88300,
+    "porezFening": 30000
+  },
+  "ocekivano": {
+    "putarina_60": 12600,
+    "putarina_40": 8400,
+    "zastita_okoline": 1620,
+    "fiksne": 18900,
+    "polisa": 88300,
+    "porez": 30000,
+    "ukupno": 159820
+  }
+}

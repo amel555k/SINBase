@@ -1,0 +1,35 @@
+{
+  "opis": "Teretno N1 elektromotor, 3500 kg, nosivost 2500 kg, 1800 cm3, P6",
+  "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabele 4, 18, 19",
+  "ulaz": {
+    "vrsta": "TERETNO",
+    "pogon": "ELEKTROMOTOR",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 1800,
+    "masa": 3500,
+    "nosivost": 2500,
+    "snagaKw": 75,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 4,
+    "putarinaUkupnoFening": 14700,
+    "putarina60Fening": 8820,
+    "putarina40Fening": 5880,
+    "zastitaOkolineFening": 1710,
+    "polisaFening": 84900
+  },
+  "ocekivano": {
+    "putarina_60": 8820,
+    "putarina_40": 5880,
+    "zastita_okoline": 1710,
+    "fiksne": 16000,
+    "polisa": 84900,
+    "ukupno": 117310
+  }
+}
