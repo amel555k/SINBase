@@ -1,6 +1,5 @@
 package ba.sinbase.forms;
 
-import ba.sinbase.core.domain.PoslovnaGreska;
 import ba.sinbase.core.domain.Stavka;
 import ba.sinbase.core.port.GeneratorPdfPonude;
 import ba.sinbase.core.ponude.PodaciPdfPonude;
@@ -14,6 +13,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +78,7 @@ public final class PdfBoxGeneratorPdfPonude implements GeneratorPdfPonude {
             dokument.save(izlaz);
             return izlaz.toByteArray();
         } catch (IOException exception) {
-            throw new PoslovnaGreska("ponuda.pdf.generisanje_neuspjesno", exception);
+            throw new UncheckedIOException(exception);
         }
     }
 

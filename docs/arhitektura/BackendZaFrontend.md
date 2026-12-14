@@ -74,23 +74,29 @@ backup, pa u primjeru nema potrebe pozivati `napraviAutomatskuKopiju()` dodatno.
 
 ## Greške i poruke
 
-Poslovne validacijske greške su `PoslovnaGreska`; pročitaj `kljucPoruke()` i mapiraj
-ključ na korisnički tekst u UI-ju. Core trenutno ne vraća lokaliziranu rečenicu i u
-projektu još nema `messages_bs.properties`. Sljedeći ključevi su ugovor servisa:
+Poslovne validacijske greške su `PoslovnaGreska`. UI prikazuje
+`porukaKorisniku()`; `kljucPoruke()` je stabilni ključ, a `getMessage()` se ne
+prikazuje. Tekstovi su u core `messages_bs.properties`. Sljedeći ključevi su
+ugovor servisa:
 
 | Oblast | Ključevi i značenje |
 |---|---|
 | Kalkulator | `kalkulator.unos.obavezan`, `kalkulator.unos.neispravan`; `kalkulator.tarifa.putarina_nedostupna`, `kalkulator.tarifa.zastita_nedostupna`, `kalkulator.tarifa.fiksna_naknada_nedostupna`, `kalkulator.tarifa.polisa_nedostupna`, `kalkulator.tarifa.porez_nedostupan` — nedostajući/neispravan unos ili odgovarajuća tarifa. |
-| Obrasci | `obrasci.unos.obavezan`, `obrasci.unos.neispravan_period_polise`, `obrasci.tip.nije_podrzan`, `obrasci.pdf.generisanje_neuspjesno`, `obrasci.pdf.polje_predugacko`. |
-| Evidencija | `evidencija.stranka.broj_polise_zauzet`, `evidencija.stranka.nije_pronadjena`; validacija zapisa: `evidencija.stranka.broj_polise_obavezan`, `ime_obavezno`, `prezime_obavezno`, `telefon_neispravan`, `osiguravajuca_kuca_obavezna`, `vrsta_vozila_obavezna`, `ime_vozila_obavezno`, `datum_obavezan`, `neispravan_period_registracije`, `cijena_obavezna`, `cijena_neispravna`, `napomena_predugacka` (prefiks `evidencija.stranka.` važi i za navedene sufikse). |
-| Postavke | `postavke.podaci_obavezni`, `postavke.prag_neispravan`, `postavke.rezim_obavezan`, `postavke.naknada.kod_obavezan`, `postavke.naknada.iznos_neispravan`. |
+| Obrasci | `obrasci.unos.obavezan`, `obrasci.unos.neispravan_period_polise`, `obrasci.tip.nije_podrzan`, `obrasci.pdf.polje_predugacko`. IO/PDFBox greške su tehnički izuzeci, ne poslovne greške. |
+| Evidencija | `evidencija.stranka.broj_polise_zauzet`, `evidencija.stranka.nije_pronadjena`, `evidencija.stranka.podaci_obavezni`, `evidencija.stranka.pretraga_obavezna`; validacija zapisa: `evidencija.stranka.broj_polise_obavezan`, `ime_obavezno`, `prezime_obavezno`, `telefon_neispravan`, `osiguravajuca_kuca_obavezna`, `vrsta_vozila_obavezna`, `ime_vozila_obavezno`, `datum_obavezan`, `neispravan_period_registracije`, `cijena_obavezna`, `cijena_neispravna`, `napomena_predugacka` (prefiks `evidencija.stranka.` važi i za navedene sufikse). |
+| Ponude | `ponuda.unos.obavezan`, `ponuda.rezultat.neispravan`. |
+| Postavke | `postavke.podaci_obavezni`, `postavke.prag_neispravan`, `postavke.rezim_obavezan`, `postavke.naknada.kod_obavezan`, `postavke.naknada.iznos_neispravan`, `postavke.naknada.nije_pronadjena`. |
 | Rezervne kopije | `backup.putanja.obavezna`. |
 
 Neispravna/nečitljiva baza pri pokretanju i neuspješan automatski backup bacaju
-`SinBaseContextException`. Greške SQLite-a pri operaciji bacaju tehnički
-`DatabaseGreska`; UI ih ne treba prikazivati kao poslovnu validacijsku poruku.
-Metode koje dobiju obavezni `null` bez poslovne validacije mogu baciti
-`NullPointerException`.
+`SinBaseContextException`; kontekst ih logira prije nego što ih propagira.
+Ostale SQL i IO greške ostaju tehnički izuzeci: UI ih logira preko
+`context.dnevnik().evidentirajGresku()` i prikazuje opštu poruku iz
+`PorukeZaKorisnika.za(greska)`. Ne prikazivati tehnički `getMessage()`, uzrok,
+SQL detalje ili stack trace. Ne logirati poslovne validacijske greške.
+Neuhvaćene izuzetke zapisuje default uncaught-exception handler. Dnevnik je u
+`%LOCALAPPDATA%/SinBase/logs`, rotira se po veličini na najviše pet fajlova i
+izostavlja exception poruke kako ne bi zabilježio lične podatke.
 
 ## Razgovor s Amelom
 

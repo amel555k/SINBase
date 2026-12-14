@@ -51,6 +51,17 @@ class ObrasciServiceTest {
                 .hasMessage("obrasci.unos.neispravan_period_polise");
     }
 
+    @Test
+    void nedostajuciZahtjevDajePoslovnuGresku() {
+        ObrasciService service = new ObrasciService(podaci -> {
+            throw new AssertionError("PDF se ne smije generisati bez podataka.");
+        });
+
+        assertThatThrownBy(() -> service.generisi(null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("obrasci.unos.obavezan");
+    }
+
     private PodaciIzjaveGubitakPolice izjava() {
         return new PodaciIzjaveGubitakPolice(
                 "Demo Osoba", "DEMO-ID", "Demo adresa", "DEMO-POLISA",

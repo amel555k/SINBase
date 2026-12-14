@@ -107,6 +107,21 @@ class GoldenCalculatorTest {
                 .hasMessage("kalkulator.unos.neispravan");
     }
 
+    @Test
+    void nedostajuciUlazDajePoslovnuGreskuZaObaModa() {
+        KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
+                new PrimjerTarife(Map.of()),
+                Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
+                new PutarinaStrategija(PutarinaObracun.UKUPNO));
+
+        assertThatThrownBy(() -> kalkulator.izracunaj((UlazKalkulatora) null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.unos.obavezan");
+        assertThatThrownBy(() -> kalkulator.izracunaj((UlazPromjeneVlasnistva) null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.unos.obavezan");
+    }
+
     private static void izracunajPromjenuVlasnistva(
             KalkulatorRegistracije kalkulator, String naziv, Map<String, String> primjer) {
         UlazPromjeneVlasnistva ulaz = new UlazPromjeneVlasnistva(

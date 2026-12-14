@@ -51,7 +51,7 @@ public final class PonudaService {
 
         byte[] pdf = generator.generisi(podaci);
         if (pdf == null || pdf.length == 0) {
-            throw new PoslovnaGreska("ponuda.pdf.generisanje_neuspjesno");
+            throw new IllegalStateException("PDF generator nije vratio sadržaj.");
         }
         return pdf.clone();
     }

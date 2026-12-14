@@ -95,6 +95,22 @@ class EvidencijaStranakaServiceTest {
                 .hasMessage("evidencija.stranka.cijena_neispravna");
     }
 
+    @Test
+    void neispravneGraniceServisaDajuPoslovneGreske() {
+        EvidencijaStranakaService service = new EvidencijaStranakaService(new InMemoryStrankaRepository());
+
+        assertThatThrownBy(() -> service.dodaj(null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.podaci_obavezni");
+        assertThatThrownBy(() -> service.pronadji(" "))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.broj_polise_obavezan");
+        assertThatThrownBy(() -> service.pretrazi(null,
+                new SortiranjeStranaka(PoljeSortiranjaStranaka.IME, SmjerSortiranja.RASTUCE)))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.pretraga_obavezna");
+    }
+
     private Stranka stranka(String brojPolise, String ime, String prezime) {
         return stranka(brojPolise, ime, prezime,
                 LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(12345));

@@ -91,8 +91,8 @@ class PonudaServiceTest {
                         VrstaVozila.PUTNICKO, Pogon.BENZIN, 2020, 1598, 81,
                         null, null, null, null, 6, false, PutarinaObracun.UKUPNO, false, false, false),
                 rezultat())))
-                .isInstanceOf(PoslovnaGreska.class)
-                .hasMessage("ponuda.pdf.generisanje_neuspjesno");
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("PDF generator nije vratio sadržaj.");
     }
 
     private GeneratorPdfPonude generator(AtomicReference<PodaciPdfPonude> primljeno) {

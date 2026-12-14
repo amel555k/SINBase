@@ -18,6 +18,7 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -54,7 +55,7 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
                 return izlaz.toByteArray();
             }
         } catch (IOException exception) {
-            throw new PoslovnaGreska("obrasci.pdf.generisanje_neuspjesno", exception);
+            throw new UncheckedIOException(exception);
         }
     }
 

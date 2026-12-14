@@ -13,7 +13,9 @@ public final class ObrasciService {
     }
 
     public byte[] generisi(PodaciObrasca podaci) {
-        Objects.requireNonNull(podaci, "podaci");
+        if (podaci == null) {
+            throw new PoslovnaGreska("obrasci.unos.obavezan");
+        }
         validiraj(podaci);
         return generator.generisi(podaci);
     }
