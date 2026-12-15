@@ -1,6 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.image.ImageView?>
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="ba.sinbase.app.view.GlavniProzorController"/>
+            fx:controller="ba.sinbase.app.view.GlavniProzorController"
+            styleClass="application-shell">
+    <fx:define>
+        <ToggleGroup fx:id="navigacionaGrupa"/>
+    </fx:define>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="32.0" styleClass="navigation-bar">
+            <HBox alignment="CENTER_LEFT" styleClass="brand-lockup">
+                <ImageView fx:id="logo" accessibleText="%app.naslov"
+                           fitHeight="32.0" fitWidth="118.0"
+                           preserveRatio="true" smooth="true"/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox spacing="8.0" styleClass="navigation-links">
+                <ToggleButton text="%meni.navigacija.glavniMeni"
+                              userData="GLAVNI_MENI"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.evidencija"
+                              userData="EVIDENCIJA"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.postavke"
+                              userData="POSTAVKE"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.obrasci"
+                              userData="OBRASCI"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.kalkulator"
+                              userData="KALKULATOR"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+            </HBox>
+        </HBox>
+    </top>
+    <center>
+        <StackPane fx:id="sadrzaj" styleClass="page-container"/>
+    </center>
+    <bottom>
+        <HBox styleClass="privacy-footer">
+            <VBox spacing="6.0" styleClass="privacy-banner">
+                <Label text="%meni.privatnost.naslov" styleClass="body-strong"/>
+                <Label text="%meni.privatnost.opis" styleClass="text-secondary"/>
+            </VBox>
+        </HBox>
+    </bottom>
+</BorderPane>

@@ -2,6 +2,7 @@ package ba.sinbase.app;
 
 import ba.sinbase.app.galerija.GalerijaController;
 import ba.sinbase.app.galerija.GalerijaViewModel;
+import ba.sinbase.app.navigacija.Navigacija;
 import ba.sinbase.app.pomocne.ObradaGresaka;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.view.GlavniProzorController;
@@ -97,13 +98,14 @@ public final class SinBaseApplication extends Application {
                 throw new IllegalStateException();
             });
         } else {
+            Navigacija navigacija = new Navigacija(poruke);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
                     SinBaseApplication.class.getResource("view/GlavniProzor.fxml"), poruke);
             ucitavac.setControllerFactory(tip -> {
                 if (tip == GlavniProzorController.class) {
-                    return new GlavniProzorController(viewModel);
+                    return new GlavniProzorController(viewModel, navigacija, themeManager);
                 }
                 throw new IllegalStateException();
             });

@@ -1,6 +1,8 @@
 package ba.sinbase.app.tema;
 
 import ba.sinbase.core.settings.RezimPrikaza;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.Scene;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
@@ -28,10 +30,11 @@ public final class ThemeManager {
     private final Set<Scene> scene = Collections.newSetFromMap(new WeakHashMap<>());
     private final Set<DialogPane> dijalozi =
             Collections.newSetFromMap(new WeakHashMap<>());
-    private RezimPrikaza rezim;
+    private final ReadOnlyObjectWrapper<RezimPrikaza> rezim;
 
     public ThemeManager(RezimPrikaza pocetniRezim) {
-        rezim = Objects.requireNonNull(pocetniRezim, "pocetniRezim");
+        rezim = new ReadOnlyObjectWrapper<>(
+                Objects.requireNonNull(pocetniRezim, "pocetniRezim"));
         ucitajFontove();
     }
 
@@ -49,19 +52,23 @@ public final class ThemeManager {
     }
 
     public void primijeni(RezimPrikaza noviRezim) {
-        rezim = Objects.requireNonNull(noviRezim, "noviRezim");
+        rezim.set(Objects.requireNonNull(noviRezim, "noviRezim"));
         scene.forEach(scena -> primijeniStilove(scena.getStylesheets()));
         dijalozi.forEach(panel -> primijeniStilove(panel.getStylesheets()));
     }
 
     public RezimPrikaza rezim() {
-        return rezim;
+        return rezim.get();
+    }
+
+    public ReadOnlyObjectProperty<RezimPrikaza> rezimProperty() {
+        return rezim.getReadOnlyProperty();
     }
 
     private void primijeniStilove(java.util.List<String> stilovi) {
         stilovi.clear();
         stilovi.add(OSNOVNI_STIL);
-        stilovi.add(rezim == RezimPrikaza.DNEVNI ? DNEVNI_STIL : NOCNI_STIL);
+        stilovi.add(rezim.get() == RezimPrikaza.DNEVNI ? DNEVNI_STIL : NOCNI_STIL);
     }
 
     private static void ucitajFontove() {

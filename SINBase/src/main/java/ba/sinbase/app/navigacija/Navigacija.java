@@ -1,0 +1,99 @@
+package ba.sinbase.app.navigacija;
+
+import ba.sinbase.app.view.EkranModulaController;
+import ba.sinbase.app.view.GlavniMeniController;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.StackPane;
+
+import java.io.IOException;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.ResourceBundle;
+
+public final class Navigacija {
+    private static final String PUTANJA_POGLEDA = "/ba/sinbase/app/view/";
+
+    private final ResourceBundle poruke;
+    private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
+    private StackPane sadrzaj;
+    private ToggleGroup grupaNavigacije;
+
+    public Navigacija(ResourceBundle poruke) {
+        this.poruke = Objects.requireNonNull(poruke, "poruke");
+    }
+
+    public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije) throws IOException {
+        this.sadrzaj = Objects.requireNonNull(sadrzaj, "sadrzaj");
+        this.grupaNavigacije = Objects.requireNonNull(grupaNavigacije, "grupaNavigacije");
+        prikazi.put(Ekran.GLAVNI_MENI, ucitajGlavniMeni());
+        for (Ekran ekran : Ekran.values()) {
+            if (ekran != Ekran.GLAVNI_MENI) {
+                prikazi.put(ekran, ucitajEkranModula(ekran));
+            }
+        }
+        otvori(Ekran.GLAVNI_MENI);
+    }
+
+    public void otvori(String odrediste) {
+        otvori(Ekran.valueOf(Objects.requireNonNull(odrediste, "odrediste")));
+    }
+
+    public void otvori(Ekran odrediste) {
+        Ekran ekran = Objects.requireNonNull(odrediste, "odrediste");
+        Parent prikaz = Objects.requireNonNull(prikazi.get(ekran), ekran.name());
+        sadrzaj.getChildren().setAll(prikaz);
+        for (Toggle toggle : grupaNavigacije.getToggles()) {
+            if (ekran.name().equals(toggle.getUserData())) {
+                grupaNavigacije.selectToggle(toggle);
+                break;
+            }
+        }
+    }
+
+    private Parent ucitajGlavniMeni() throws IOException {
+        FXMLLoader ucitavac = new FXMLLoader(
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "GlavniMeni.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> {
+            if (tip == GlavniMeniController.class) {
+                return new GlavniMeniController(this);
+            }
+            throw new IllegalStateException();
+        });
+        return ucitavac.load();
+    }
+
+    private Parent ucitajEkranModula(Ekran ekran) throws IOException {
+        FXMLLoader ucitavac = new FXMLLoader(
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "EkranModula.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> {
+            if (tip == EkranModulaController.class) {
+                return new EkranModulaController(
+                        this,
+                        poruke.getString(ekran.naslovPoruke),
+                        poruke.getString(ekran.opisPoruke));
+            }
+            throw new IllegalStateException();
+        });
+        return ucitavac.load();
+    }
+
+    public enum Ekran {
+        GLAVNI_MENI("", ""),
+        KALKULATOR("meni.kalkulator.naslov", "meni.kalkulator.privremeno"),
+        OBRASCI("meni.obrasci.naslov", "meni.obrasci.privremeno"),
+        EVIDENCIJA("meni.evidencija.naslov", "meni.evidencija.privremeno"),
+        POSTAVKE("meni.postavke.naslov", "meni.postavke.privremeno");
+
+        private final String naslovPoruke;
+        private final String opisPoruke;
+
+        Ekran(String naslovPoruke, String opisPoruke) {
+            this.naslovPoruke = naslovPoruke;
+            this.opisPoruke = opisPoruke;
+        }
+    }
+}
