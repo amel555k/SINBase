@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<ScrollPane fx:id="korijenskiPrikaz" fitToWidth="true"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sinbase.app.galerija.GalerijaController">
+    <content>
+        <VBox spacing="24.0" styleClass="gallery-page">
+            <HBox alignment="CENTER_LEFT" spacing="24.0" styleClass="gallery-header">
+                <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                    <Label text="%galerija.naslov" styleClass="title-h1"/>
+                    <Label text="%galerija.opis" styleClass="text-secondary"/>
+                </VBox>
+                <VBox spacing="8.0" styleClass="theme-control">
+                    <Label text="%galerija.rezim"/>
+                    <ComboBox fx:id="izborRezima" prefWidth="200.0"/>
+                    <ProgressIndicator fx:id="indikatorCuvanja" maxHeight="20.0" maxWidth="20.0"
+                                       visible="false" managed="false"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.dugmadi" styleClass="section-title"/>
+                <FlowPane hgap="12.0" vgap="12.0">
+                    <children>
+                        <Button text="%galerija.primarno" styleClass="button-primary"/>
+                        <Button fx:id="primarnoHover" text="%galerija.hover"
+                                styleClass="button-primary"/>
+                        <Button fx:id="primarnoFokus" text="%galerija.fokus"
+                                styleClass="button-primary"/>
+                        <Button fx:id="primarnoOnemoguceno" text="%galerija.onemoguceno"
+                                styleClass="button-primary"/>
+                        <Button text="%galerija.sekundarno" styleClass="button-secondary"/>
+                        <Button fx:id="sekundarnoHover" text="%galerija.hover"
+                                styleClass="button-secondary"/>
+                        <Button fx:id="sekundarnoFokus" text="%galerija.fokus"
+                                styleClass="button-secondary"/>
+                        <Button fx:id="sekundarnoOnemoguceno" text="%galerija.onemoguceno"
+                                styleClass="button-secondary"/>
+                        <Button text="%galerija.opasno" styleClass="button-danger"/>
+                        <Button fx:id="opasnoHover" text="%galerija.hover"
+                                styleClass="button-danger"/>
+                        <Button fx:id="opasnoFokus" text="%galerija.fokus"
+                                styleClass="button-danger"/>
+                        <Button fx:id="opasnoOnemoguceno" text="%galerija.onemoguceno"
+                                styleClass="button-danger"/>
+                    </children>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.unosi" styleClass="section-title"/>
+                <FlowPane hgap="16.0" vgap="16.0">
+                    <children>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.tekstualnoPolje"/>
+                            <TextField promptText="%galerija.unesiteVrijednost"
+                                       prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.poljeHover"/>
+                            <TextField fx:id="poljeHover" text="%galerija.primjerVrijednosti"
+                                       prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.poljeFokus"/>
+                            <TextField fx:id="poljeFokus" text="%galerija.primjerVrijednosti"
+                                       prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.poljeOnemoguceno"/>
+                            <TextField text="%galerija.primjerVrijednosti"
+                                       prefWidth="280.0" disable="true"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.poljeGreska"/>
+                            <TextField fx:id="poljeGreska" text="%galerija.primjerVrijednosti"
+                                       prefWidth="280.0"/>
+                            <Label text="%galerija.porukaValidacije"
+                                   styleClass="validation-message"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.odabir"/>
+                            <ComboBox fx:id="uzorakCombo" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.odabirHover"/>
+                            <ComboBox fx:id="uzorakComboHover" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.odabirFokus"/>
+                            <ComboBox fx:id="uzorakComboFokus" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.odabirOnemogucen"/>
+                            <ComboBox fx:id="uzorakComboOnemogucen" prefWidth="280.0"
+                                      disable="true"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.odabirGreska"/>
+                            <ComboBox fx:id="uzorakComboGreska" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.datum"/>
+                            <DatePicker fx:id="uzorakDatum" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.datumHover"/>
+                            <DatePicker fx:id="uzorakDatumHover" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.datumFokus"/>
+                            <DatePicker fx:id="uzorakDatumFokus" prefWidth="280.0"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.datumOnemogucen"/>
+                            <DatePicker fx:id="uzorakDatumOnemogucen" prefWidth="280.0"
+                                        disable="true"/>
+                        </VBox>
+                        <VBox spacing="8.0">
+                            <Label text="%galerija.datumGreska"/>
+                            <DatePicker fx:id="uzorakDatumGreska" prefWidth="280.0"/>
+                        </VBox>
+                    </children>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.tabela" styleClass="section-title"/>
+                <TableView fx:id="tabela" prefHeight="240.0">
+                    <columns>
+                        <TableColumn fx:id="kolonaPrimjer" text="%galerija.tabela.primjer"
+                                     prefWidth="360.0"/>
+                        <TableColumn fx:id="kolonaStanje" text="%galerija.tabela.stanje"
+                                     prefWidth="360.0"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.plocice" styleClass="section-title"/>
+                <FlowPane hgap="16.0" vgap="16.0">
+                    <children>
+                        <VBox styleClass="menu-tile" spacing="10.0">
+                            <Label text="%galerija.plocicaNaslov" styleClass="section-title"/>
+                            <Label text="%galerija.plocicaOpis" styleClass="text-secondary"/>
+                            <Label text="%galerija.otvori" styleClass="tile-action"/>
+                        </VBox>
+                        <VBox fx:id="plocicaHover" styleClass="menu-tile" spacing="10.0">
+                            <Label text="%galerija.plocicaNaslov" styleClass="section-title"/>
+                            <Label text="%galerija.plocicaOpis" styleClass="text-secondary"/>
+                            <Label text="%galerija.otvori" styleClass="tile-action"/>
+                        </VBox>
+                        <VBox fx:id="plocicaFokus" styleClass="menu-tile" spacing="10.0">
+                            <Label text="%galerija.plocicaNaslov" styleClass="section-title"/>
+                            <Label text="%galerija.plocicaOpis" styleClass="text-secondary"/>
+                            <Label text="%galerija.otvori" styleClass="tile-action"/>
+                        </VBox>
+                        <VBox fx:id="plocicaOnemogucena" styleClass="menu-tile" spacing="10.0">
+                            <Label text="%galerija.plocicaNaslov" styleClass="section-title"/>
+                            <Label text="%galerija.plocicaOpis" styleClass="text-secondary"/>
+                            <Label text="%galerija.onemoguceno" styleClass="tile-action"/>
+                        </VBox>
+                    </children>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.stanja" styleClass="section-title"/>
+                <FlowPane hgap="16.0" vgap="16.0">
+                    <children>
+                        <VBox styleClass="message-info">
+                            <Label text="%galerija.porukaInfoNaslov"
+                                   styleClass="body-strong"/>
+                            <Label text="%galerija.porukaInfoTekst"
+                                   styleClass="text-secondary"/>
+                        </VBox>
+                        <VBox styleClass="message-success">
+                            <Label text="%galerija.porukaUspjehNaslov"
+                                   styleClass="body-strong"/>
+                            <Label text="%galerija.porukaUspjehTekst"
+                                   styleClass="text-secondary"/>
+                        </VBox>
+                        <VBox styleClass="message-warning">
+                            <Label text="%galerija.porukaUpozorenjeNaslov"
+                                   styleClass="body-strong"/>
+                            <Label text="%galerija.porukaUpozorenjeTekst"
+                                   styleClass="text-secondary"/>
+                        </VBox>
+                        <VBox styleClass="message-error">
+                            <Label text="%galerija.porukaGreskaNaslov"
+                                   styleClass="body-strong"/>
+                            <Label text="%galerija.porukaGreskaTekst"
+                                   styleClass="text-secondary"/>
+                        </VBox>
+                    </children>
+                </FlowPane>
+            </VBox>
+
+            <VBox spacing="16.0" styleClass="gallery-section">
+                <Label text="%galerija.dijalozi" styleClass="section-title"/>
+                <VBox spacing="12.0" styleClass="dialog-preview">
+                    <Label text="%galerija.dijalogNaslov" styleClass="section-title"/>
+                    <Label text="%galerija.dijalogOpis" styleClass="text-secondary"
+                           wrapText="true"/>
+                    <Button text="%galerija.dijalogOtvori" styleClass="button-primary"
+                            onAction="#prikaziDijalog"/>
+                </VBox>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

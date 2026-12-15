@@ -1,5 +1,6 @@
 package ba.sinbase.app.pomocne;
 
+import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.context.DnevnikAplikacije;
 import ba.sinbase.context.PorukeZaKorisnika;
 import ba.sinbase.context.SinBaseContextException;
@@ -19,6 +20,14 @@ public final class ObradaGresaka {
 
     public static void prikazi(
             Throwable greska, Window vlasnik, DnevnikAplikacije dnevnik) {
+        prikazi(greska, vlasnik, dnevnik, null);
+    }
+
+    public static void prikazi(
+            Throwable greska,
+            Window vlasnik,
+            DnevnikAplikacije dnevnik,
+            ThemeManager themeManager) {
         Objects.requireNonNull(greska, "greska");
         String poruka;
         if (greska instanceof PoslovnaGreska) {
@@ -39,6 +48,9 @@ public final class ObradaGresaka {
         dijalog.setTitle(PORUKE.getString("greska.naslov"));
         dijalog.setHeaderText(null);
         dijalog.setContentText(poruka);
+        if (themeManager != null) {
+            themeManager.registruj(dijalog);
+        }
         dijalog.showAndWait();
     }
 }
