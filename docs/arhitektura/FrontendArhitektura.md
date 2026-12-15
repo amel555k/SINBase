@@ -100,3 +100,13 @@ U `Application.stop()` poziva se `context.close()`. Poziv pravi automatsku sigur
 kopiju baze, zatim završava kontekst; ponovljeni poziv ne pravi duplikat kopije.
 Greška pri pravljenju kopije nije prešućena. Automatske kopije se čuvaju u
 `backups/automatic` uz aktivnu bazu.
+
+## Teme i stilovi
+
+Zajednički stilovi komponenti nalaze se u `css/base.css`, a palete u `css/light.css`
+i `css/dark.css`. Boje su looked-up vrijednosti definisane na `.root`, tako da
+komponente koriste iste stilove u oba režima. `ThemeManager` primjenjuje odabranu
+paletu na sve registrovane scene i dijaloge; režim se učitava iz `PostavkeService`
+pri pokretanju, a promjene se snimaju kroz isti servis. Inter font je ugrađen uz
+SIL Open Font License. Razvojna galerija je dostupna samo uz
+`-Dsinbase.dev=true -Dsinbase.ui.gallery=true`.

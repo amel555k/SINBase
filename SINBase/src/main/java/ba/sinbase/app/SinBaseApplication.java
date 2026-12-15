@@ -1,12 +1,18 @@
 package ba.sinbase.app;
 
-import ba.sinbase.context.SinBaseContext;
-import ba.sinbase.context.SinBaseContextException;
+import ba.sinbase.app.galerija.GalerijaController;
+import ba.sinbase.app.galerija.GalerijaViewModel;
 import ba.sinbase.app.pomocne.ObradaGresaka;
+import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.view.GlavniProzorController;
 import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
+import ba.sinbase.context.SinBaseContext;
+import ba.sinbase.context.SinBaseContextException;
+import ba.sinbase.core.settings.Postavke;
+import ba.sinbase.core.settings.RezimPrikaza;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -17,56 +23,48 @@ import java.util.ResourceBundle;
 public final class SinBaseApplication extends Application {
     private SinBaseContext context;
     private Stage glavniProzor;
+    private ThemeManager themeManager;
+    private GalerijaViewModel galerijaViewModel;
 
     @Override
     public void start(Stage stage) {
         glavniProzor = stage;
         try {
             context = SinBaseContext.otvori();
+            themeManager = new ThemeManager(RezimPrikaza.DNEVNI);
         } catch (SinBaseContextException greska) {
             ObradaGresaka.prikazi(greska, stage, null);
             Platform.exit();
             return;
         } catch (RuntimeException greska) {
-            ObradaGresaka.prikazi(greska, stage, null);
+            ObradaGresaka.prikazi(
+                    greska, stage, context == null ? null : context.dnevnik(), themeManager);
             Platform.exit();
             return;
         }
 
-        ResourceBundle poruke = ResourceBundle.getBundle("ba.sinbase.app.messages_bs");
-        GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
-                poruke.getString("app.naslov"));
-        FXMLLoader ucitavac = new FXMLLoader(
-                SinBaseApplication.class.getResource("view/GlavniProzor.fxml"),
-                poruke);
-        ucitavac.setControllerFactory(tip -> {
-            if (tip == GlavniProzorController.class) {
-                return new GlavniProzorController(viewModel);
+        Task<Postavke> ucitavanjePostavki = new Task<>() {
+            @Override
+            protected Postavke call() {
+                return context.postavke().ucitajPostavke();
             }
-            throw new IllegalStateException("Nepoznat FXML kontroler.");
-        });
-
-        try {
-            stage.setScene(new Scene(ucitavac.load(), 1024, 720));
-            GlavniProzorController kontroler = ucitavac.getController();
-            kontroler.povezi(stage);
-        } catch (IOException | RuntimeException greska) {
-            ObradaGresaka.prikazi(greska, stage, context.dnevnik());
-            Platform.exit();
-            return;
-        }
-
-        stage.setMinWidth(800);
-        stage.setMinHeight(600);
-        stage.setOnCloseRequest(dogadaj -> {
+        };
+        ucitavanjePostavki.setOnSucceeded(dogadaj -> {
+            themeManager.primijeni(ucitavanjePostavki.getValue().rezimPrikaza());
             try {
-                zatvoriKontekst();
-            } catch (RuntimeException greska) {
-                dogadaj.consume();
-                ObradaGresaka.prikazi(greska, stage, context == null ? null : context.dnevnik());
+                prikaziProzor(stage, ucitavanjePostavki.getValue());
+            } catch (IOException | RuntimeException greska) {
+                prikaziGresku(greska, stage);
+                Platform.exit();
             }
         });
-        stage.show();
+        ucitavanjePostavki.setOnFailed(dogadaj -> {
+            prikaziGresku(ucitavanjePostavki.getException(), stage);
+            Platform.exit();
+        });
+        Thread radnik = new Thread(ucitavanjePostavki, "sinbase-ucitavanje-postavki");
+        radnik.setDaemon(true);
+        radnik.start();
     }
 
     @Override
@@ -77,8 +75,71 @@ public final class SinBaseApplication extends Application {
         try {
             zatvoriKontekst();
         } catch (RuntimeException greska) {
-            ObradaGresaka.prikazi(greska, glavniProzor, context == null ? null : context.dnevnik());
+            prikaziGresku(greska, glavniProzor);
         }
+    }
+
+    private void prikaziProzor(Stage stage, Postavke postavke) throws IOException {
+        ResourceBundle poruke = ResourceBundle.getBundle("ba.sinbase.app.messages_bs");
+        FXMLLoader ucitavac;
+        if (galerijaJeOmogucena()) {
+            galerijaViewModel = new GalerijaViewModel(
+                    context.postavke(),
+                    themeManager,
+                    postavke,
+                    greska -> prikaziGresku(greska, stage));
+            ucitavac = new FXMLLoader(
+                    SinBaseApplication.class.getResource("galerija/GalerijaView.fxml"), poruke);
+            ucitavac.setControllerFactory(tip -> {
+                if (tip == GalerijaController.class) {
+                    return new GalerijaController(galerijaViewModel, themeManager, poruke);
+                }
+                throw new IllegalStateException();
+            });
+        } else {
+            GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
+                    poruke.getString("app.naslov"));
+            ucitavac = new FXMLLoader(
+                    SinBaseApplication.class.getResource("view/GlavniProzor.fxml"), poruke);
+            ucitavac.setControllerFactory(tip -> {
+                if (tip == GlavniProzorController.class) {
+                    return new GlavniProzorController(viewModel);
+                }
+                throw new IllegalStateException();
+            });
+        }
+
+        Scene scena = new Scene(ucitavac.load(), 1366, 768);
+        themeManager.registruj(scena);
+        stage.setScene(scena);
+        stage.setMinWidth(960);
+        stage.setMinHeight(700);
+        if (galerijaJeOmogucena()) {
+            ucitavac.<GalerijaController>getController().povezi(stage);
+        } else {
+            ucitavac.<GlavniProzorController>getController().povezi(stage);
+        }
+        stage.setOnCloseRequest(dogadaj -> {
+            if (galerijaViewModel != null && galerijaViewModel.cuvanjeProperty().get()) {
+                dogadaj.consume();
+                return;
+            }
+            try {
+                zatvoriKontekst();
+            } catch (RuntimeException greska) {
+                dogadaj.consume();
+                prikaziGresku(greska, stage);
+            }
+        });
+        stage.show();
+    }
+
+    private void prikaziGresku(Throwable greska, Stage vlasnik) {
+        ObradaGresaka.prikazi(
+                greska,
+                vlasnik,
+                context == null ? null : context.dnevnik(),
+                themeManager);
     }
 
     private void zatvoriKontekst() {
@@ -87,5 +148,10 @@ public final class SinBaseApplication extends Application {
             aktivniKontekst.close();
             context = null;
         }
+    }
+
+    private static boolean galerijaJeOmogucena() {
+        return Boolean.getBoolean("sinbase.dev")
+                && Boolean.getBoolean("sinbase.ui.gallery");
     }
 }
