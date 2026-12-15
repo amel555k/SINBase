@@ -450,3 +450,139 @@
     -fx-padding: 24px;
     -fx-spacing: 16px;
 }
+
+.application-shell,
+.page-container,
+.main-menu-page,
+.placeholder-page {
+    -fx-background-color: -sb-color-bg-base;
+}
+
+.navigation-bar {
+    -fx-min-height: 72px;
+    -fx-padding: 12px 32px;
+    -fx-spacing: 32px;
+    -fx-background-color: -sb-color-bg-surface;
+    -fx-border-color: -sb-color-border-default;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.brand-lockup {
+    -fx-spacing: 0;
+}
+
+.navigation-links {
+    -fx-spacing: 8px;
+}
+
+.navigation-link {
+    -fx-min-width: 96px;
+    -fx-min-height: 40px;
+    -fx-padding: 10px 14px;
+    -fx-background-color: -sb-color-bg-surface;
+    -fx-border-color: -sb-color-bg-surface;
+    -fx-text-fill: -sb-color-text-secondary;
+    -fx-font-size: 13px;
+}
+
+.navigation-link:hover {
+    -fx-background-color: -sb-color-accent-soft;
+    -fx-border-color: -sb-color-accent-soft;
+    -fx-text-fill: -sb-color-accent-default;
+}
+
+.navigation-link:selected {
+    -fx-background-color: -sb-color-accent-soft;
+    -fx-border-color: -sb-color-accent-soft;
+    -fx-text-fill: -sb-color-accent-default;
+}
+
+.main-menu-page {
+    -fx-padding: 32px;
+    -fx-spacing: 24px;
+}
+
+.main-menu-columns {
+    -fx-spacing: 24px;
+}
+
+.module-section,
+.notifications-panel {
+    -fx-spacing: 16px;
+}
+
+.module-grid {
+    -fx-hgap: 16px;
+    -fx-vgap: 16px;
+}
+
+.menu-tile {
+    -fx-min-width: 0;
+    -fx-min-height: 148px;
+    -fx-pref-width: 0;
+    -fx-pref-height: 168px;
+    -fx-max-width: Infinity;
+    -fx-max-height: Infinity;
+    -fx-padding: 20px;
+    -fx-alignment: center-left;
+    -fx-content-display: graphic-only;
+    -fx-graphic-text-gap: 0;
+    -fx-background-color: -sb-color-bg-surface;
+    -fx-border-color: -sb-color-border-default;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-text-fill: -sb-color-text-primary;
+}
+
+.menu-tile:hover {
+    -fx-background-color: -sb-color-accent-soft;
+    -fx-border-color: -sb-color-accent-default;
+}
+
+.menu-tile:focused {
+    -fx-border-color: -sb-color-focus-ring;
+    -fx-border-width: 2px;
+    -fx-border-insets: -2px;
+}
+
+.menu-tile .tile-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -sb-color-text-primary;
+}
+
+.menu-tile .tile-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -sb-color-text-secondary;
+}
+
+.menu-tile .tile-action {
+    -fx-font-weight: 500;
+    -fx-text-fill: -sb-color-accent-default;
+}
+
+.notifications-empty {
+    -fx-min-height: 280px;
+    -fx-padding: 8px 0;
+    -fx-background-color: -sb-color-bg-base;
+}
+
+.privacy-footer {
+    -fx-padding: 0 32px 24px 32px;
+}
+
+.privacy-banner {
+    -fx-padding: 16px;
+    -fx-spacing: 6px;
+    -fx-background-color: -sb-color-accent-soft;
+    -fx-background-radius: 8px;
+}
+
+.placeholder-page {
+    -fx-padding: 32px;
+    -fx-spacing: 24px;
+}
+
+.placeholder-page .button {
+    -fx-min-width: 200px;
+}

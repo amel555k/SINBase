@@ -6,6 +6,7 @@ import ba.sinbase.context.PorukeZaKorisnika;
 import ba.sinbase.context.SinBaseContextException;
 import ba.sinbase.core.domain.PoslovnaGreska;
 import javafx.scene.control.Alert;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.Objects;
@@ -42,7 +43,7 @@ public final class ObradaGresaka {
         }
 
         Alert dijalog = new Alert(Alert.AlertType.ERROR);
-        if (vlasnik != null) {
+        if (vlasnik != null && (!(vlasnik instanceof Stage stage) || stage.isShowing())) {
             dijalog.initOwner(vlasnik);
         }
         dijalog.setTitle(PORUKE.getString("greska.naslov"));
