@@ -1,5 +1,14 @@
 # Frontend arhitektura
 
+## UI paketi i MVVM
+
+- `ba.sinbase.app.view` sadrži FXML prikaze i tanke kontrolere za vezivanje događaja i svojstava; prikaz ne pristupa bazi ni persistence sloju.
+- `ba.sinbase.app.viewmodel` sadrži stanje i komande ekrana; ViewModel dobija potrebne servise kroz konstruktor i koristi samo njihove javne servisne API-je.
+- `ba.sinbase.app.pomocne` sadrži zajedničko formatiranje novca/datuma i centralno prikazivanje grešaka.
+- `ba.sinbase.app` je ulazna tačka i kompozicijski sloj: otvara `SinBaseContext`, povezuje prikaz s ViewModelom i zatvara kontekst pri gašenju.
+
+Backend trenutno izlaže servise kao konkretne klase preko `SinBaseContext`, ne kao zasebne Java interfejse. UI zato koristi samo njihove javne servisne metode; ViewModeli ne zavise od repozitorija, JDBC-a ni Flywaya. Novi ViewModel dobija samo servis koji mu treba, ne cijeli kontekst.
+
 ## Pokretanje konteksta
 
 JavaFX frontend dobija zavisnosti aplikacije iz `ba.sinbase.context.SinBaseContext`.
