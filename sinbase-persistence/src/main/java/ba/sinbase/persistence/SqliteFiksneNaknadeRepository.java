@@ -24,7 +24,7 @@ public final class SqliteFiksneNaknadeRepository implements FiksneNaknadeReposit
     public List<FiksnaNaknada> pronadjiSve() {
         try (Connection connection = database.otvoriVezu();
              PreparedStatement statement = connection.prepareStatement("""
-                     SELECT kod, naziv, iznos_fening
+                     SELECT kod, naziv, iznos_fening, zadani_iznos_fening
                      FROM fiksna_naknada
                      ORDER BY redoslijed, kod
                      """);
@@ -34,7 +34,8 @@ public final class SqliteFiksneNaknadeRepository implements FiksneNaknadeReposit
                 naknade.add(new FiksnaNaknada(
                         rezultat.getString("kod"),
                         rezultat.getString("naziv"),
-                        new Novac(rezultat.getLong("iznos_fening"))));
+                        new Novac(rezultat.getLong("iznos_fening")),
+                        new Novac(rezultat.getLong("zadani_iznos_fening"))));
             }
             return List.copyOf(naknade);
         } catch (SQLException exception) {

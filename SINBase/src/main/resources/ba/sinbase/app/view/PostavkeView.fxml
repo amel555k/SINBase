@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sinbase.app.view.PostavkeController"
+            fitToWidth="true" styleClass="page-container">
+    <fx:define>
+        <ToggleGroup fx:id="rezimi"/>
+    </fx:define>
+    <content>
+        <VBox spacing="24" styleClass="postavke-page">
+            <VBox spacing="8">
+                <Label text="%meni.postavke.naslov" styleClass="title-h1"/>
+                <Label text="%meni.postavke.opis" styleClass="text-secondary"/>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button fx:id="odustani" text="%postavke.odustani"
+                        onAction="#odustani" styleClass="button-secondary"/>
+                <Button fx:id="sacuvaj" text="%postavke.sacuvaj"
+                        onAction="#sacuvaj" styleClass="button-primary"/>
+            </HBox>
+            <Label fx:id="djelimicno" text="%postavke.djelimicno" wrapText="true"
+                   styleClass="message-warning" maxWidth="Infinity" visible="false" managed="false"/>
+            <Label fx:id="ucitavanje" text="%postavke.ucitavanje" styleClass="text-secondary"/>
+            <Button fx:id="ponovoUcitaj" text="%postavke.ponovoUcitaj"
+                    onAction="#ucitaj" styleClass="button-secondary" visible="false" managed="false"/>
+            <GridPane fx:id="sadrzaj" hgap="24" visible="false" managed="false">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="65"/>
+                    <ColumnConstraints percentWidth="35"/>
+                </columnConstraints>
+                <VBox spacing="16" styleClass="postavke-kartica" GridPane.valignment="TOP">
+                    <Label text="%postavke.naknade.naslov" styleClass="title-h3"/>
+                    <GridPane fx:id="tabelaNaknada" hgap="12" vgap="10" styleClass="postavke-naknade">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="110"/>
+                            <ColumnConstraints minWidth="90" prefWidth="105"/>
+                            <ColumnConstraints minWidth="75" prefWidth="95"/>
+                            <ColumnConstraints/>
+                        </columnConstraints>
+                    </GridPane>
+                    <Button fx:id="vratiSve" text="%postavke.naknade.vratiSve"
+                            onAction="#vratiSve" styleClass="button-secondary"/>
+                </VBox>
+                <VBox spacing="24" GridPane.columnIndex="1">
+                    <VBox spacing="12" styleClass="postavke-kartica">
+                        <Label text="%postavke.izgled.naslov" styleClass="title-h3"/>
+                        <RadioButton fx:id="dnevni" text="%postavke.rezim.dnevni" toggleGroup="$rezimi"
+                                     styleClass="postavke-rezim" maxWidth="Infinity"/>
+                        <RadioButton fx:id="nocni" text="%postavke.rezim.nocni" toggleGroup="$rezimi"
+                                     styleClass="postavke-rezim" maxWidth="Infinity"/>
+                        <Label text="%postavke.rezim.opis" styleClass="caption" wrapText="true"/>
+                    </VBox>
+                    <VBox spacing="10" styleClass="postavke-kartica">
+                        <Label text="%postavke.istek.naslov" styleClass="title-h3"/>
+                        <Label text="%postavke.prag.naziv" fx:id="oznakaPraga" styleClass="body-strong"/>
+                        <TextField fx:id="prag"/>
+                        <Label fx:id="greskaPraga" styleClass="validation-message" wrapText="true"
+                               visible="false" managed="false"/>
+                    </VBox>
+                </VBox>
+            </GridPane>
+        </VBox>
+    </content>
+</ScrollPane>

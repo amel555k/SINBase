@@ -4,9 +4,12 @@ import ba.sinbase.app.pomocne.DijalogPotvrde;
 import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
+import ba.sinbase.app.view.Obavijesti;
+import ba.sinbase.app.view.PostavkeController;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
+import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Toggle;
@@ -26,34 +29,41 @@ public final class Navigacija {
     private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final EvidencijaViewModel evidencijaViewModel;
     private final ThemeManager themeManager;
+    private final PostavkeViewModel postavkeViewModel;
     private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
     private StackPane sadrzaj;
     private ToggleGroup grupaNavigacije;
+    private Obavijesti obavijesti;
     private Ekran trenutniEkran;
 
     public Navigacija(
             ResourceBundle poruke,
             ObavjestenjaViewModel obavjestenjaViewModel,
             EvidencijaViewModel evidencijaViewModel,
+            PostavkeViewModel postavkeViewModel,
             ThemeManager themeManager) {
         this.poruke = Objects.requireNonNull(poruke, "poruke");
         this.obavjestenjaViewModel =
                 Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
         this.evidencijaViewModel =
                 Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
+        this.postavkeViewModel = Objects.requireNonNull(postavkeViewModel, "postavkeViewModel");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
     }
 
-    public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije) throws IOException {
+    public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije, Obavijesti obavijesti)
+            throws IOException {
+        this.obavijesti = Objects.requireNonNull(obavijesti, "obavijesti");
         this.sadrzaj = Objects.requireNonNull(sadrzaj, "sadrzaj");
         this.grupaNavigacije = Objects.requireNonNull(grupaNavigacije, "grupaNavigacije");
-        prikazi.put(Ekran.GLAVNI_MENI, ucitajGlavniMeni());
         for (Ekran ekran : Ekran.values()) {
-            if (ekran != Ekran.GLAVNI_MENI) {
-                prikazi.put(ekran, ekran == Ekran.EVIDENCIJA
-                        ? ucitajEvidenciju()
-                        : ucitajEkranModula(ekran));
-            }
+            Parent prikaz = switch (ekran) {
+                case GLAVNI_MENI -> ucitajGlavniMeni();
+                case EVIDENCIJA -> ucitajEvidenciju();
+                case POSTAVKE -> ucitajPostavke();
+                default -> ucitajEkranModula(ekran);
+            };
+            prikazi.put(ekran, prikaz);
         }
         obavjestenjaViewModel.pokreni();
         otvori(Ekran.GLAVNI_MENI);
@@ -85,11 +95,18 @@ public final class Navigacija {
         if (ekran == Ekran.GLAVNI_MENI && trenutniEkran != Ekran.GLAVNI_MENI) {
             obavjestenjaViewModel.osvjezi();
         }
+        if (ekran == Ekran.POSTAVKE) {
+            postavkeViewModel.ucitaj();
+        }
         trenutniEkran = ekran;
         oznaciEkran(ekran);
     }
 
-    public boolean dozvoliIzlazakIzEvidencije() {
+    public boolean dozvoliZatvaranje() {
+        return !postavkeViewModel.zauzetoProperty().get() && dozvoliIzlazakIzEvidencije();
+    }
+
+    private boolean dozvoliIzlazakIzEvidencije() {
         if (evidencijaViewModel.cuvaProperty().get()) {
             return false;
         }
@@ -124,10 +141,18 @@ public final class Navigacija {
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "EvidencijaView.fxml"), poruke);
         ucitavac.setControllerFactory(tip -> {
             if (tip == EvidencijaController.class) {
-                return new EvidencijaController(evidencijaViewModel, poruke, themeManager);
+                return new EvidencijaController(evidencijaViewModel, poruke, themeManager, obavijesti);
             }
             throw new IllegalStateException();
         });
+        return ucitavac.load();
+    }
+
+    private Parent ucitajPostavke() throws IOException {
+        FXMLLoader ucitavac = new FXMLLoader(
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "PostavkeView.fxml"), poruke);
+        ucitavac.setControllerFactory(
+                tip -> new PostavkeController(postavkeViewModel, themeManager, poruke, obavijesti));
         return ucitavac.load();
     }
 
@@ -151,7 +176,7 @@ public final class Navigacija {
         KALKULATOR("meni.kalkulator.naslov", "meni.kalkulator.privremeno"),
         OBRASCI("meni.obrasci.naslov", "meni.obrasci.privremeno"),
         EVIDENCIJA("meni.evidencija.naslov", "meni.evidencija.privremeno"),
-        POSTAVKE("meni.postavke.naslov", "meni.postavke.privremeno");
+        POSTAVKE("meni.postavke.naslov", "");
 
         private final String naslovPoruke;
         private final String opisPoruke;

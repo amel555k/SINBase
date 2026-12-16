@@ -137,7 +137,7 @@ public final class SqliteTarifeRepository implements TarifeRepository {
     public List<FiksnaNaknada> pronadjiFiksneNaknade(Integer vrstaVozila, int pogon) {
         return izvrsi(connection -> {
             String sql = """
-                    SELECT kod, naziv, iznos_fening
+                    SELECT kod, naziv, iznos_fening, zadani_iznos_fening
                     FROM fiksna_naknada
                     WHERE (vrsta_vozila IS NULL OR vrsta_vozila = ?)
                       AND (pogon IS NULL OR pogon = ?)
@@ -156,7 +156,8 @@ public final class SqliteTarifeRepository implements TarifeRepository {
                         naknade.add(new FiksnaNaknada(
                                 result.getString("kod"),
                                 result.getString("naziv"),
-                                new Novac(result.getLong("iznos_fening"))));
+                                new Novac(result.getLong("iznos_fening")),
+                                new Novac(result.getLong("zadani_iznos_fening"))));
                     }
                     return List.copyOf(naknade);
                 }
@@ -168,7 +169,7 @@ public final class SqliteTarifeRepository implements TarifeRepository {
     public List<FiksnaNaknada> pronadjiZajednickeFiksneNaknade() {
         return izvrsi(connection -> {
             String sql = """
-                    SELECT kod, naziv, iznos_fening
+                    SELECT kod, naziv, iznos_fening, zadani_iznos_fening
                     FROM fiksna_naknada
                     WHERE vrsta_vozila IS NULL AND pogon IS NULL
                     ORDER BY redoslijed
@@ -180,7 +181,8 @@ public final class SqliteTarifeRepository implements TarifeRepository {
                     naknade.add(new FiksnaNaknada(
                             result.getString("kod"),
                             result.getString("naziv"),
-                            new Novac(result.getLong("iznos_fening"))));
+                            new Novac(result.getLong("iznos_fening")),
+                            new Novac(result.getLong("zadani_iznos_fening"))));
                 }
                 return List.copyOf(naknade);
             }

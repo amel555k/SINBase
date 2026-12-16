@@ -49,10 +49,6 @@
                 <Label text="%evidencija.izmjene.naslov" styleClass="body-strong"/>
                 <Label fx:id="detaljiIzmjena" styleClass="caption" wrapText="true"/>
             </VBox>
-            <VBox fx:id="izmjeneSacuvane" spacing="4.0" styleClass="message-success"
-                  visible="false" managed="false">
-                <Label text="%evidencija.sacuvano.naslov" styleClass="body-strong"/>
-            </VBox>
             <Label fx:id="cuvanje" text="%evidencija.cuvanje" styleClass="text-secondary"
                    visible="false" managed="false"/>
             <StackPane minHeight="260.0" VBox.vgrow="ALWAYS">
