@@ -1,4 +1,5 @@
 .root {
+    -sb-color-transparent: transparent;
     -sb-color-bg-base: #0B1830;
     -sb-color-bg-surface: #12233E;
     -sb-color-bg-surface-alt: #172B4D;

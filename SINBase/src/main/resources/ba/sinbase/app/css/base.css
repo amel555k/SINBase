@@ -567,6 +567,72 @@
     -fx-background-color: -sb-color-bg-base;
 }
 
+.notification-list {
+    -fx-background-color: -sb-color-bg-base;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: -sb-color-transparent;
+}
+
+.notification-list .list-cell,
+.notification-list .list-cell:filled,
+.notification-list .list-cell:filled:hover,
+.notification-list .list-cell:filled:selected {
+    -fx-background-color: -sb-color-transparent;
+    -fx-padding: 0 0 12px 0;
+}
+
+.notification-cell {
+    -fx-background-color: -sb-color-transparent;
+    -fx-padding: 0 0 12px 0;
+}
+
+.notification-card {
+    -fx-padding: 16px;
+    -fx-spacing: 8px;
+    -fx-background-color: -sb-color-bg-surface;
+    -fx-border-color: -sb-color-border-default;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.notification-card.row-expiring,
+.notification-card.row-expiring-today {
+    -fx-background-color: -sb-color-row-expiring-bg;
+    -fx-border-color: -sb-color-row-expiring-bg -sb-color-row-expiring-bg
+        -sb-color-row-expiring-bg -sb-color-row-expiring-bar;
+    -fx-border-width: 0 0 0 4px;
+}
+
+.notification-card.row-expired {
+    -fx-background-color: -sb-color-row-expired-bg;
+    -fx-border-color: -sb-color-row-expired-bg -sb-color-row-expired-bg
+        -sb-color-row-expired-bg -sb-color-row-expired-bar;
+    -fx-border-width: 0 0 0 4px;
+}
+
+.notification-phone-action {
+    -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 24px;
+    -fx-background-color: -sb-color-transparent;
+    -fx-border-color: -sb-color-transparent;
+    -fx-text-fill: -sb-color-accent-default;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-cursor: hand;
+}
+
+.notification-phone-action:hover {
+    -fx-text-fill: -sb-color-accent-hover;
+    -fx-underline: true;
+}
+
+.notification-phone-action:focused {
+    -fx-border-color: -sb-color-focus-ring;
+    -fx-border-width: 1px;
+}
+
 .privacy-footer {
     -fx-padding: 0 32px 24px 32px;
 }
