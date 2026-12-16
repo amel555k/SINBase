@@ -88,7 +88,9 @@ public final class SinBaseApplication extends Application {
     private void prikaziProzor(Stage stage, Postavke postavke) throws IOException {
         ResourceBundle poruke = ResourceBundle.getBundle("ba.sinbase.app.messages_bs");
         FXMLLoader ucitavac;
+        Navigacija navigacija;
         if (galerijaJeOmogucena()) {
+            navigacija = null;
             galerijaViewModel = new GalerijaViewModel(
                     context.postavke(),
                     themeManager,
@@ -114,7 +116,7 @@ public final class SinBaseApplication extends Application {
                     obavjestenjaViewModel,
                     poruke,
                     greska -> prikaziGresku(greska, stage));
-            Navigacija navigacija = new Navigacija(
+            navigacija = new Navigacija(
                     poruke, obavjestenjaViewModel, evidencijaViewModel, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
@@ -140,6 +142,10 @@ public final class SinBaseApplication extends Application {
         }
         stage.setOnCloseRequest(dogadaj -> {
             if (galerijaViewModel != null && galerijaViewModel.cuvanjeProperty().get()) {
+                dogadaj.consume();
+                return;
+            }
+            if (navigacija != null && !navigacija.dozvoliIzlazakIzEvidencije()) {
                 dogadaj.consume();
                 return;
             }

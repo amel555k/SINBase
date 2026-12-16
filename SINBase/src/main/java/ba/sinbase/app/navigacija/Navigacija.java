@@ -1,5 +1,6 @@
 package ba.sinbase.app.navigacija;
 
+import ba.sinbase.app.pomocne.DijalogPotvrde;
 import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
@@ -64,6 +65,17 @@ public final class Navigacija {
 
     public void otvori(Ekran odrediste) {
         Ekran ekran = Objects.requireNonNull(odrediste, "odrediste");
+        if (trenutniEkran == ekran) {
+            oznaciEkran(ekran);
+            return;
+        }
+        if (trenutniEkran == Ekran.EVIDENCIJA) {
+            oznaciEkran(trenutniEkran);
+            if (!dozvoliIzlazakIzEvidencije()) {
+                return;
+            }
+            evidencijaViewModel.odbaciPromjene();
+        }
         Parent prikaz = Objects.requireNonNull(prikazi.get(ekran), ekran.name());
         sadrzaj.getChildren().setAll(prikaz);
         if (ekran == Ekran.EVIDENCIJA) {
@@ -74,6 +86,19 @@ public final class Navigacija {
             obavjestenjaViewModel.osvjezi();
         }
         trenutniEkran = ekran;
+        oznaciEkran(ekran);
+    }
+
+    public boolean dozvoliIzlazakIzEvidencije() {
+        if (evidencijaViewModel.cuvaProperty().get()) {
+            return false;
+        }
+        return !evidencijaViewModel.imaNesacuvanihIzmjena() || DijalogPotvrde.prikazi(
+                sadrzaj.getScene().getWindow(), themeManager, poruke,
+                "evidencija.izlaz.naslov", "evidencija.izlaz.opis", "evidencija.odbaci", null);
+    }
+
+    private void oznaciEkran(Ekran ekran) {
         for (Toggle toggle : grupaNavigacije.getToggles()) {
             if (ekran.name().equals(toggle.getUserData())) {
                 grupaNavigacije.selectToggle(toggle);

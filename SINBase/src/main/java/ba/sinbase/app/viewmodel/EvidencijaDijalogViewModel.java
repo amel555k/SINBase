@@ -5,32 +5,22 @@ import ba.sinbase.core.domain.OsiguravajucaKuca;
 import ba.sinbase.core.domain.PoslovnaGreska;
 import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.core.domain.VrstaVozilaStranke;
-import ba.sinbase.core.evidencija.EvidencijaStranakaService;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableMap;
-import javafx.concurrent.Task;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
-public final class EvidencijaDijalogViewModel implements AutoCloseable {
-    private final EvidencijaStranakaService evidencijaService;
-    private final Consumer<Throwable> obradaGreske;
+public final class EvidencijaDijalogViewModel {
     private final Stranka original;
     private final Rezim rezim;
-    private final Set<String> brojeviPolisaUUpotrebi;
+    private final boolean brojPoliseZakljucan;
     private final StringProperty brojPolise = new SimpleStringProperty();
     private final StringProperty ime = new SimpleStringProperty();
     private final StringProperty prezime = new SimpleStringProperty();
@@ -46,31 +36,15 @@ public final class EvidencijaDijalogViewModel implements AutoCloseable {
             new SimpleObjectProperty<>();
     private final SimpleObjectProperty<LocalDate> krajRegistracije =
             new SimpleObjectProperty<>();
-    private final BooleanProperty provjerava = new SimpleBooleanProperty(false);
     private final ObservableMap<String, String> greske = FXCollections.observableHashMap();
     private final ObservableMap<String, String> greskeZaPrikaz =
             FXCollections.unmodifiableObservableMap(greske);
     private final SimpleObjectProperty<Stranka> rezultat = new SimpleObjectProperty<>();
-    private final ExecutorService izvrsilac = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "sinbase-provjera-evidencije");
-        thread.setDaemon(true);
-        return thread;
-    });
-    private Task<Optional<Stranka>> aktivniZadatak;
-    private boolean zatvoren;
 
-    public EvidencijaDijalogViewModel(
-            EvidencijaStranakaService evidencijaService,
-            Stranka original,
-            Rezim rezim,
-            Set<String> brojeviPolisaUUpotrebi,
-            Consumer<Throwable> obradaGreske) {
-        this.evidencijaService = Objects.requireNonNull(evidencijaService, "evidencijaService");
+    public EvidencijaDijalogViewModel(Stranka original, Rezim rezim, boolean brojPoliseZakljucan) {
         this.original = original;
         this.rezim = Objects.requireNonNull(rezim, "rezim");
-        this.brojeviPolisaUUpotrebi =
-                Set.copyOf(Objects.requireNonNull(brojeviPolisaUUpotrebi, "brojeviPolisaUUpotrebi"));
-        this.obradaGreske = Objects.requireNonNull(obradaGreske, "obradaGreske");
+        this.brojPoliseZakljucan = brojPoliseZakljucan;
         if (rezim != Rezim.DODAVANJE && original == null) {
             throw new IllegalArgumentException("Za uređivanje i uvid potreban je postojeći zapis.");
         }
@@ -121,10 +95,6 @@ public final class EvidencijaDijalogViewModel implements AutoCloseable {
         return krajRegistracije;
     }
 
-    public BooleanProperty provjeravaProperty() {
-        return provjerava;
-    }
-
     public ObservableMap<String, String> greske() {
         return greskeZaPrikaz;
     }
@@ -142,63 +112,14 @@ public final class EvidencijaDijalogViewModel implements AutoCloseable {
     }
 
     public boolean brojPoliseZakljucan() {
-        return rezim != Rezim.DODAVANJE;
+        return brojPoliseZakljucan;
     }
 
     public void potvrdi() {
-        if (zatvoren || rezim == Rezim.UVID || provjerava.get()) {
-            return;
+        if (rezim != Rezim.UVID) {
+            greske.clear();
+            sastaviStranku().ifPresent(rezultat::set);
         }
-        greske.clear();
-        Optional<Stranka> stranka = sastaviStranku();
-        if (stranka.isEmpty()) {
-            return;
-        }
-        provjerava.set(true);
-        Task<Optional<Stranka>> zadatak = new Task<>() {
-            @Override
-            protected Optional<Stranka> call() {
-                if (rezim == Rezim.DODAVANJE
-                        && brojeviPolisaUUpotrebi.contains(stranka.orElseThrow().brojPolise())) {
-                    return Optional.empty();
-                }
-                if (rezim == Rezim.DODAVANJE
-                        && evidencijaService.pronadji(stranka.orElseThrow().brojPolise()).isPresent()) {
-                    return Optional.empty();
-                }
-                return stranka;
-            }
-        };
-        aktivniZadatak = zadatak;
-        zadatak.setOnSucceeded(dogadaj -> {
-            if (zatvoren) {
-                return;
-            }
-            provjerava.set(false);
-            Optional<Stranka> validiranaStranka = zadatak.getValue();
-            if (validiranaStranka.isEmpty()) {
-                greske.put("brojPolise", "evidencija.dialog.greska.brojPoliseZauzet");
-                return;
-            }
-            rezultat.set(validiranaStranka.orElseThrow());
-        });
-        zadatak.setOnFailed(dogadaj -> {
-            if (zatvoren) {
-                return;
-            }
-            provjerava.set(false);
-            obradaGreske.accept(zadatak.getException());
-        });
-        izvrsilac.execute(zadatak);
-    }
-
-    @Override
-    public void close() {
-        zatvoren = true;
-        if (aktivniZadatak != null) {
-            aktivniZadatak.cancel(true);
-        }
-        izvrsilac.shutdownNow();
     }
 
     static Optional<Novac> parsirajCijenu(String tekst) {

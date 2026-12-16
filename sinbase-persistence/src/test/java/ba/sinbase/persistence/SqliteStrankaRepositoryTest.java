@@ -4,10 +4,12 @@ import ba.sinbase.core.domain.Novac;
 import ba.sinbase.core.domain.OsiguravajucaKuca;
 import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
 import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.SmjerSortiranja;
 import ba.sinbase.core.domain.SortiranjeStranaka;
 import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.core.domain.VrstaVozilaStranke;
+import ba.sinbase.core.evidencija.EvidencijaStranakaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,6 +52,47 @@ class SqliteStrankaRepositoryTest {
         assertThat(repository.obrisi("POLISA-2")).isTrue();
         assertThat(repository.pronadji("POLISA-2")).isEmpty();
         assertThat(repository.obrisi("POLISA-2")).isFalse();
+    }
+
+    @Test
+    void cuvaDodavanjeUredjivanjeIBrisanjeZajedno() {
+        Stranka zaUrediti = stranka("POLISA-1", "Test", "Demo", null, null);
+        Stranka zaObrisati = stranka("POLISA-2", "Test", "Demo", null, null);
+        Stranka uredjena = stranka("POLISA-1", "Test", "Demo", null, "Izmjena");
+        Stranka nova = stranka("POLISA-3", "Test", "Demo", null, null);
+        repository.dodaj(zaUrediti);
+        repository.dodaj(zaObrisati);
+
+        new EvidencijaStranakaService(repository).sacuvajPromjene(List.of(
+                new PromjenaEvidencije(null, nova),
+                new PromjenaEvidencije(zaUrediti, uredjena),
+                new PromjenaEvidencije(zaObrisati, null)));
+
+        assertThat(repository.pronadjiSve(podrazumijevano()))
+                .containsExactlyInAnyOrder(uredjena, nova);
+    }
+
+    @Test
+    void ponistavaSvePrethodneUpiseAkoBrojPoliseVecPostoji() {
+        Stranka zaUrediti = stranka("POLISA-1", "Test", "Demo", null, null);
+        Stranka zaObrisati = stranka("POLISA-2", "Test", "Demo", null, null);
+        Stranka postojeca = stranka("POLISA-3", "Test", "Demo", null, null);
+        Stranka uredjena = stranka("POLISA-1", "Test", "Demo", null, "Izmjena");
+        Stranka duplikat = stranka("POLISA-3", "Test", "Demo", null, "Duplikat");
+        repository.dodaj(zaUrediti);
+        repository.dodaj(zaObrisati);
+        repository.dodaj(postojeca);
+
+        EvidencijaStranakaService service = new EvidencijaStranakaService(repository);
+        assertThatThrownBy(() -> service.sacuvajPromjene(List.of(
+                new PromjenaEvidencije(zaUrediti, uredjena),
+                new PromjenaEvidencije(zaObrisati, null),
+                new PromjenaEvidencije(null, duplikat))))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.broj_polise_zauzet");
+
+        assertThat(repository.pronadjiSve(podrazumijevano()))
+                .containsExactlyInAnyOrder(zaUrediti, zaObrisati, postojeca);
     }
 
     @Test

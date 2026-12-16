@@ -1,5 +1,6 @@
 package ba.sinbase.app.view;
 
+import ba.sinbase.app.pomocne.DijalogPotvrde;
 import ba.sinbase.app.pomocne.FormatiranjeDatuma;
 import ba.sinbase.app.pomocne.FormatiranjeNovca;
 import ba.sinbase.app.tema.ThemeManager;
@@ -17,17 +18,20 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Optional;
@@ -37,7 +41,8 @@ public final class EvidencijaController {
     private static final String[] STILOVI_STATUSA = {
             "row-expiring",
             "row-expiring-today",
-            "row-expired"
+            "row-expired",
+            "row-pending-change"
     };
 
     private final EvidencijaViewModel viewModel;
@@ -72,6 +77,8 @@ public final class EvidencijaController {
     @FXML
     private TextField pretraga;
     @FXML
+    private Button dodajDugme;
+    @FXML
     private Button urediDugme;
     @FXML
     private Button uvidDugme;
@@ -79,6 +86,16 @@ public final class EvidencijaController {
     private Button obrisiDugme;
     @FXML
     private Button sacuvajDugme;
+    @FXML
+    private Button odbaciDugme;
+    @FXML
+    private VBox nesacuvaneIzmjene;
+    @FXML
+    private Label detaljiIzmjena;
+    @FXML
+    private VBox izmjeneSacuvane;
+    @FXML
+    private Label cuvanje;
     @FXML
     private Button ocistiPretraguDugme;
     @FXML
@@ -106,10 +123,19 @@ public final class EvidencijaController {
         tabela.itemsProperty().bind(viewModel.strankeProperty());
         tabela.setRowFactory(ignored -> new TableRow<>() {
             @Override
+            protected boolean isItemChanged(Stranka prije, Stranka poslije) {
+                return prije != poslije;
+            }
+
+            @Override
             protected void updateItem(Stranka stranka, boolean prazan) {
                 super.updateItem(stranka, prazan);
                 getStyleClass().removeAll(STILOVI_STATUSA);
-                if (!prazan && stranka != null) {
+                setTooltip(null);
+                if (!prazan && stranka != null && viewModel.imaIzmjenuZa(stranka)) {
+                    getStyleClass().add("row-pending-change");
+                    setTooltip(new Tooltip(poruke.getString("evidencija.izmjene.red")));
+                } else if (!prazan && stranka != null) {
                     String stil = stilReda(viewModel.statusZa(stranka));
                     if (stil != null) {
                         getStyleClass().add(stil);
@@ -134,13 +160,29 @@ public final class EvidencijaController {
         ucitavanje.managedProperty().bind(viewModel.ucitavaProperty());
         indikatorUcitavanja.progressProperty().bind(
                 Bindings.when(viewModel.ucitavaProperty()).then(-1.0).otherwise(0.0));
-        urediDugme.disableProperty().bind(
-                tabela.getSelectionModel().selectedItemProperty().isNull());
-        uvidDugme.disableProperty().bind(
-                tabela.getSelectionModel().selectedItemProperty().isNull());
-        obrisiDugme.disableProperty().bind(
-                tabela.getSelectionModel().selectedItemProperty().isNull());
-        sacuvajDugme.setDisable(true);
+        var zauzeto = viewModel.ucitavaProperty().or(viewModel.cuvaProperty());
+        var nemaOdabira = tabela.getSelectionModel().selectedItemProperty().isNull().or(zauzeto);
+        dodajDugme.disableProperty().bind(zauzeto.or(viewModel.ucitanoProperty().not()));
+        urediDugme.disableProperty().bind(nemaOdabira);
+        uvidDugme.disableProperty().bind(nemaOdabira);
+        obrisiDugme.disableProperty().bind(nemaOdabira);
+        var izmjene = viewModel.promjeneNaCekanjuProperty();
+        sacuvajDugme.disableProperty().bind(izmjene.emptyProperty().or(zauzeto));
+        odbaciDugme.disableProperty().bind(izmjene.emptyProperty().or(viewModel.cuvaProperty()));
+        veziVidljivost(nesacuvaneIzmjene, izmjene.emptyProperty().not());
+        veziVidljivost(izmjeneSacuvane, viewModel.sacuvanoProperty());
+        veziVidljivost(cuvanje, viewModel.cuvaProperty());
+        detaljiIzmjena.textProperty().bind(Bindings.createStringBinding(() -> {
+            long dodano = izmjene.stream().filter(promjena -> promjena.prije() == null).count();
+            long obrisano = izmjene.stream().filter(promjena -> promjena.poslije() == null).count();
+            return MessageFormat.format(poruke.getString("evidencija.izmjene.pregled"),
+                    dodano, izmjene.size() - dodano - obrisano, obrisano);
+        }, izmjene));
+        viewModel.sacuvanoProperty().addListener((observable, prije, sacuvano) -> {
+            if (sacuvano) {
+                tabela.refresh();
+            }
+        });
         ocistiPretraguDugme.disableProperty().bind(pretraga.textProperty().isEmpty());
         pretraga.setText(viewModel.izrazPretrage());
         pretraga.textProperty().addListener((observable, prethodna, nova) -> {
@@ -165,7 +207,7 @@ public final class EvidencijaController {
 
     @FXML
     private void urediZapis() {
-        Stranka odabrana = tabela.getSelectionModel().getSelectedItem();
+        Stranka odabrana = odabraniZapis();
         if (odabrana == null) {
             return;
         }
@@ -178,13 +220,44 @@ public final class EvidencijaController {
 
     @FXML
     private void prikaziUvid() {
-        Stranka odabrana = tabela.getSelectionModel().getSelectedItem();
+        Stranka odabrana = odabraniZapis();
         if (odabrana == null) {
             return;
         }
         prikaziDijalog(Rezim.UVID, odabrana)
                 .filter(rezultat -> rezultat.akcija() == EvidencijaDijalogController.Akcija.UREDI)
                 .ifPresent(rezultat -> urediZapis(rezultat.stranka()));
+    }
+
+    @FXML
+    private void obrisiZapis() {
+        Stranka odabrana = odabraniZapis();
+        if (odabrana != null && DijalogPotvrde.prikazi(
+                tabela.getScene().getWindow(), themeManager, poruke,
+                "evidencija.brisanje.naslov", "evidencija.brisanje.opis", "evidencija.obrisi",
+                odabrana.brojPolise())) {
+            tabela.getSelectionModel().clearSelection();
+            viewModel.obrisiNacrt(odabrana);
+        }
+    }
+
+    @FXML
+    private void sacuvajPromjene() {
+        viewModel.sacuvajPromjene();
+    }
+
+    @FXML
+    private void odbaciPromjene() {
+        if (DijalogPotvrde.prikazi(tabela.getScene().getWindow(), themeManager, poruke,
+                "evidencija.odbacivanje.naslov", "evidencija.odbacivanje.opis", "evidencija.odbaci", null)) {
+            tabela.getSelectionModel().clearSelection();
+            viewModel.odbaciPromjene();
+        }
+    }
+
+    private Stranka odabraniZapis() {
+        int indeks = tabela.getSelectionModel().getSelectedIndex();
+        return indeks >= 0 && indeks < tabela.getItems().size() ? tabela.getItems().get(indeks) : null;
     }
 
     private void urediZapis(Stranka stranka) {
@@ -212,8 +285,6 @@ public final class EvidencijaController {
         } catch (IOException greska) {
             viewModel.prijaviGresku(greska);
             return Optional.empty();
-        } finally {
-            dijalogViewModel.close();
         }
     }
 

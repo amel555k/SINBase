@@ -2,6 +2,7 @@ package ba.sinbase.persistence;
 
 import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
 import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.SmjerSortiranja;
 import ba.sinbase.core.domain.SortiranjeStranaka;
 import ba.sinbase.core.domain.Stranka;
@@ -30,22 +31,53 @@ public final class SqliteStrankaRepository implements StrankaRepository {
     }
 
     @Override
-    public void dodaj(Stranka stranka) {
-        Objects.requireNonNull(stranka);
+    public void sacuvajPromjene(List<PromjenaEvidencije> promjene) {
         izvrsi(connection -> {
-            String sql = """
-                    INSERT INTO stranka (
-                        broj_polise, ime, prezime, broj_telefona, osiguravajuca_kuca, vrsta_vozila,
-                        ime_vozila, pocetak_registracije, kraj_registracije,
-                        cijena_registracije_fening, napomena
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                bind(statement, stranka, 1);
-                statement.executeUpdate();
+            connection.setAutoCommit(false);
+            try {
+                for (PromjenaEvidencije promjena : promjene) {
+                    if (promjena.prije() == null) {
+                        dodaj(connection, promjena.poslije());
+                    } else if (promjena.poslije() != null) {
+                        azuriraj(connection, promjena.prije().brojPolise(), promjena.poslije());
+                    } else if (!obrisi(connection, promjena.prije().brojPolise())) {
+                        throw new PoslovnaGreska("evidencija.stranka.nije_pronadjena");
+                    }
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException greska) {
+                try {
+                    connection.rollback();
+                } catch (SQLException greskaRollbacka) {
+                    greska.addSuppressed(greskaRollbacka);
+                }
+                throw greska;
             }
             return null;
         });
+    }
+
+    @Override
+    public void dodaj(Stranka stranka) {
+        Objects.requireNonNull(stranka);
+        izvrsi(connection -> {
+            dodaj(connection, stranka);
+            return null;
+        });
+    }
+
+    private void dodaj(Connection connection, Stranka stranka) throws SQLException {
+        String sql = """
+                INSERT INTO stranka (
+                    broj_polise, ime, prezime, broj_telefona, osiguravajuca_kuca, vrsta_vozila,
+                    ime_vozila, pocetak_registracije, kraj_registracije,
+                    cijena_registracije_fening, napomena
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            bind(statement, stranka, 1);
+            statement.executeUpdate();
+        }
     }
 
     @Override
@@ -53,23 +85,28 @@ public final class SqliteStrankaRepository implements StrankaRepository {
         Objects.requireNonNull(stariBrojPolise);
         Objects.requireNonNull(stranka);
         izvrsi(connection -> {
-            String sql = """
-                    UPDATE stranka
-                    SET broj_polise = ?, ime = ?, prezime = ?, broj_telefona = ?,
-                        osiguravajuca_kuca = ?, vrsta_vozila = ?, ime_vozila = ?,
-                        pocetak_registracije = ?, kraj_registracije = ?,
-                        cijena_registracije_fening = ?, napomena = ?
-                    WHERE broj_polise = ?
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                bind(statement, stranka, 1);
-                statement.setString(12, stariBrojPolise);
-                if (statement.executeUpdate() == 0) {
-                    throw new PoslovnaGreska("evidencija.stranka.nije_pronadjena");
-                }
-            }
+            azuriraj(connection, stariBrojPolise, stranka);
             return null;
         });
+    }
+
+    private void azuriraj(Connection connection, String stariBrojPolise, Stranka stranka)
+            throws SQLException {
+        String sql = """
+                UPDATE stranka
+                SET broj_polise = ?, ime = ?, prezime = ?, broj_telefona = ?,
+                    osiguravajuca_kuca = ?, vrsta_vozila = ?, ime_vozila = ?,
+                    pocetak_registracije = ?, kraj_registracije = ?,
+                    cijena_registracije_fening = ?, napomena = ?
+                WHERE broj_polise = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            bind(statement, stranka, 1);
+            statement.setString(12, stariBrojPolise);
+            if (statement.executeUpdate() == 0) {
+                throw new PoslovnaGreska("evidencija.stranka.nije_pronadjena");
+            }
+        }
     }
 
     @Override
@@ -102,13 +139,15 @@ public final class SqliteStrankaRepository implements StrankaRepository {
     @Override
     public boolean obrisi(String brojPolise) {
         Objects.requireNonNull(brojPolise);
-        return izvrsi(connection -> {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "DELETE FROM stranka WHERE broj_polise = ?")) {
-                statement.setString(1, brojPolise);
-                return statement.executeUpdate() > 0;
-            }
-        });
+        return izvrsi(connection -> obrisi(connection, brojPolise));
+    }
+
+    private boolean obrisi(Connection connection, String brojPolise) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM stranka WHERE broj_polise = ?")) {
+            statement.setString(1, brojPolise);
+            return statement.executeUpdate() > 0;
+        }
     }
 
     private List<Stranka> pronadjiPoUpitu(String izraz, SortiranjeStranaka sortiranje) {

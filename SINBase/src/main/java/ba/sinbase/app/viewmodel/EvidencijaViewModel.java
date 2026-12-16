@@ -4,6 +4,7 @@ import ba.sinbase.app.viewmodel.ObavjestenjaViewModel.StavkaObavjestenja;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel.Status;
 import ba.sinbase.core.domain.OsiguravajucaKuca;
 import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.SortiranjeStranaka;
 import ba.sinbase.core.domain.SmjerSortiranja;
 import ba.sinbase.core.domain.Stranka;
@@ -18,15 +19,14 @@ import javafx.beans.property.ReadOnlyListWrapper;
 import javafx.beans.property.ReadOnlyLongProperty;
 import javafx.beans.property.ReadOnlyLongWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
-import javafx.beans.property.ReadOnlyListProperty;
-import javafx.beans.property.ReadOnlyListWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,6 +49,8 @@ public final class EvidencijaViewModel implements AutoCloseable {
     private final ReadOnlyListWrapper<Stranka> stranke =
             new ReadOnlyListWrapper<>(FXCollections.observableArrayList());
     private final ReadOnlyBooleanWrapper ucitava = new ReadOnlyBooleanWrapper(false);
+    private final ReadOnlyBooleanWrapper cuva = new ReadOnlyBooleanWrapper(false);
+    private final ReadOnlyBooleanWrapper sacuvano = new ReadOnlyBooleanWrapper(false);
     private final ReadOnlyBooleanWrapper ucitano = new ReadOnlyBooleanWrapper(false);
     private final ReadOnlyBooleanWrapper praznaEvidencija = new ReadOnlyBooleanWrapper(false);
     private final ReadOnlyBooleanWrapper nemaRezultata = new ReadOnlyBooleanWrapper(false);
@@ -62,7 +64,8 @@ public final class EvidencijaViewModel implements AutoCloseable {
         thread.setDaemon(true);
         return thread;
     });
-    private List<Stranka> sveStranke = List.of();
+    private RezultatUcitavanja rezultatUcitavanja = new RezultatUcitavanja(
+            List.of(), List.of(), "", SortiranjeStranaka.podrazumijevano());
     private Map<String, Status> statusiPoBrojuPolise = Map.of();
     private SortiranjeStranaka sortiranje = SortiranjeStranaka.podrazumijevano();
     private String izrazPretrage = "";
@@ -144,14 +147,28 @@ public final class EvidencijaViewModel implements AutoCloseable {
         return statusiPoBrojuPolise.get(Objects.requireNonNull(stranka, "stranka").brojPolise());
     }
 
+    public ReadOnlyBooleanProperty cuvaProperty() {
+        return cuva.getReadOnlyProperty();
+    }
+
+    public ReadOnlyBooleanProperty sacuvanoProperty() {
+        return sacuvano.getReadOnlyProperty();
+    }
+
+    public boolean imaNesacuvanihIzmjena() {
+        return !promjeneNaCekanju.isEmpty();
+    }
+
+    public boolean imaIzmjenuZa(Stranka stranka) {
+        return indeksNacrta(stranka) >= 0;
+    }
+
     public EvidencijaDijalogViewModel napraviDijalogViewModel(
             Stranka original, EvidencijaDijalogViewModel.Rezim rezim) {
-        return new EvidencijaDijalogViewModel(
-                evidencijaService,
-                original,
-                rezim,
-                brojeviPolisaUUpotrebi(),
-                obradaGreske);
+        int indeks = indeksNacrta(original);
+        boolean sacuvanZapis = original != null
+                && (indeks < 0 || promjeneNaCekanju.get(indeks).prije() != null);
+        return new EvidencijaDijalogViewModel(original, rezim, sacuvanZapis);
     }
 
     public void prijaviGresku(Throwable greska) {
@@ -159,36 +176,93 @@ public final class EvidencijaViewModel implements AutoCloseable {
     }
 
     public void dodajNacrt(Stranka stranka) {
-        Stranka noviZapis = Objects.requireNonNull(stranka, "stranka");
-        promjeneNaCekanju.add(new PromjenaEvidencije(null, noviZapis));
-        pokreniUcitavanje();
+        promjeneNaCekanju.add(new PromjenaEvidencije(null, Objects.requireNonNull(stranka)));
+        osvjeziNacrte();
     }
 
     public void azurirajNacrt(Stranka original, Stranka izmijenjena) {
-        Stranka stariZapis = Objects.requireNonNull(original, "original");
-        Stranka noviZapis = Objects.requireNonNull(izmijenjena, "izmijenjena");
-        ObservableList<PromjenaEvidencije> promjene = promjeneNaCekanju.get();
-        int postojecaPromjena = -1;
-        for (int i = 0; i < promjene.size(); i++) {
-            PromjenaEvidencije promjena = promjene.get(i);
-            if ((promjena.prije() == null
-                    && promjena.poslije().brojPolise().equals(stariZapis.brojPolise()))
-                    || (promjena.prije() != null
-                    && promjena.prije().brojPolise().equals(stariZapis.brojPolise()))) {
-                postojecaPromjena = i;
-                break;
+        int indeks = indeksNacrta(original);
+        Stranka prije = indeks < 0 ? original : promjeneNaCekanju.get(indeks).prije();
+        if (izmijenjena.equals(prije)) {
+            if (indeks >= 0) {
+                promjeneNaCekanju.remove(indeks);
+            }
+        } else if (indeks < 0) {
+            promjeneNaCekanju.add(new PromjenaEvidencije(prije, izmijenjena));
+        } else {
+            promjeneNaCekanju.set(indeks, new PromjenaEvidencije(prije, izmijenjena));
+        }
+        osvjeziNacrte();
+    }
+
+    public void obrisiNacrt(Stranka stranka) {
+        int indeks = indeksNacrta(stranka);
+        if (indeks < 0) {
+            promjeneNaCekanju.add(new PromjenaEvidencije(stranka, null));
+        } else {
+            Stranka prije = promjeneNaCekanju.get(indeks).prije();
+            if (prije == null) {
+                promjeneNaCekanju.remove(indeks);
+            } else {
+                promjeneNaCekanju.set(indeks, new PromjenaEvidencije(prije, null));
             }
         }
-        PromjenaEvidencije novaPromjena = postojecaPromjena >= 0
-                && promjene.get(postojecaPromjena).prije() == null
-                ? new PromjenaEvidencije(null, noviZapis)
-                : new PromjenaEvidencije(stariZapis, noviZapis);
-        if (postojecaPromjena >= 0) {
-            promjene.set(postojecaPromjena, novaPromjena);
-        } else {
-            promjene.add(novaPromjena);
-        }
+        osvjeziNacrte();
+    }
+
+    public void odbaciPromjene() {
+        promjeneNaCekanju.clear();
+        osvjeziNacrte();
         pokreniUcitavanje();
+    }
+
+    public void sacuvajPromjene() {
+        if (zatvoren || cuva.get() || promjeneNaCekanju.isEmpty()) {
+            return;
+        }
+        cuva.set(true);
+        List<PromjenaEvidencije> promjene = promjeneNaCekanju.stream()
+                // Brisanje oslobađa broj polise koji novi zapis može koristiti u istoj transakciji.
+                .sorted(Comparator.comparing(promjena -> promjena.poslije() != null))
+                .toList();
+        Task<Void> zadatak = new Task<>() {
+            @Override
+            protected Void call() {
+                evidencijaService.sacuvajPromjene(promjene);
+                return null;
+            }
+        };
+        zadatak.setOnSucceeded(dogadaj -> {
+            rezultatUcitavanja = primijeniNacrte(rezultatUcitavanja);
+            promjeneNaCekanju.clear();
+            prikaziZapise();
+            sacuvano.set(true);
+            pokreniUcitavanje();
+            obavjestenjaViewModel.osvjezi();
+            cuva.set(false);
+        });
+        zadatak.setOnFailed(dogadaj -> {
+            cuva.set(false);
+            prijaviGresku(zadatak.getException());
+        });
+        izvrsilac.execute(zadatak);
+    }
+
+    private int indeksNacrta(Stranka stranka) {
+        if (stranka != null) {
+            for (int i = 0; i < promjeneNaCekanju.size(); i++) {
+                // Duplikati mogu biti na čekanju. Odabrani red određuje konkretan nacrt.
+                if (promjeneNaCekanju.get(i).poslije() == stranka) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private void osvjeziNacrte() {
+        sacuvano.set(false);
+        prikaziZapise();
     }
 
     public void ucitaj() {
@@ -258,26 +332,14 @@ public final class EvidencijaViewModel implements AutoCloseable {
         ucitava.set(true);
         String pretraga = izrazPretrage.trim();
         SortiranjeStranaka trenutnoSortiranje = sortiranje;
-        List<PromjenaEvidencije> lokalnePromjene = List.copyOf(promjeneNaCekanju.get());
         Task<RezultatUcitavanja> zadatak = new Task<>() {
             @Override
             protected RezultatUcitavanja call() {
-                List<Stranka> zapisiServisa = evidencijaService.pronadjiSve(trenutnoSortiranje);
-                List<Stranka> sviZapisi = primijeniPromjene(zapisiServisa, lokalnePromjene);
-                List<Stranka> rezultatiServisa = pretraga.isEmpty()
+                List<Stranka> sviZapisi = evidencijaService.pronadjiSve(trenutnoSortiranje);
+                List<Stranka> rezultati = pretraga.isEmpty()
                         ? sviZapisi
-                        : evidencijaService.pretrazi(pretraga, trenutnoSortiranje);
-                Set<String> brojeviServisnihRezultata = new HashSet<>();
-                for (Stranka stranka : rezultatiServisa) {
-                    brojeviServisnihRezultata.add(stranka.brojPolise());
-                }
-                String normalizovanaPretraga = normalizuj(pretraga);
-                List<Stranka> filtriraniZapisi = sviZapisi.stream()
-                        .filter(stranka -> pretraga.isEmpty()
-                                || brojeviServisnihRezultata.contains(stranka.brojPolise())
-                                || odgovaraPretrazi(stranka, normalizovanaPretraga))
-                        .toList();
-                return new RezultatUcitavanja(sviZapisi, filtriraniZapisi);
+                        : rezultatiPretrage(sviZapisi, pretraga, trenutnoSortiranje);
+                return new RezultatUcitavanja(sviZapisi, rezultati, pretraga, trenutnoSortiranje);
             }
         };
         aktivniZadatak = zadatak;
@@ -285,13 +347,8 @@ public final class EvidencijaViewModel implements AutoCloseable {
             if (zatvoren || zahtjev != redniBrojZahtjeva) {
                 return;
             }
-            RezultatUcitavanja rezultat = zadatak.getValue();
-            sveStranke = rezultat.sveStranke();
-            stranke.setAll(rezultat.rezultati());
-            brojRezultata.set(rezultat.rezultati().size());
-            praznaEvidencija.set(sveStranke.isEmpty());
-            nemaRezultata.set(
-                    !pretraga.isEmpty() && !sveStranke.isEmpty() && rezultat.rezultati().isEmpty());
+            rezultatUcitavanja = zadatak.getValue();
+            prikaziZapise();
             ucitano.set(true);
             ucitava.set(false);
         });
@@ -310,41 +367,87 @@ public final class EvidencijaViewModel implements AutoCloseable {
         izvrsilac.execute(zadatak);
     }
 
+    private List<Stranka> rezultatiPretrage(
+            List<Stranka> zapisi, String pretraga, SortiranjeStranaka trenutnoSortiranje) {
+        Set<String> pronadjenePolice = new HashSet<>();
+        for (Stranka stranka : evidencijaService.pretrazi(pretraga, trenutnoSortiranje)) {
+            pronadjenePolice.add(stranka.brojPolise());
+        }
+        String normalizovanaPretraga = normalizuj(pretraga);
+        return zapisi.stream()
+                .filter(stranka -> pronadjenePolice.contains(stranka.brojPolise())
+                        || odgovaraPretrazi(stranka, normalizovanaPretraga))
+                .toList();
+    }
+
     private void postaviStatuse(List<StavkaObavjestenja> upozorenja) {
         statusiPoBrojuPolise = statusiPoPolisi(upozorenja);
         statusVerzija.set(statusVerzija.get() + 1);
     }
 
-    private Set<String> brojeviPolisaUUpotrebi() {
-        Set<String> brojevi = new HashSet<>();
-        for (Stranka stranka : sveStranke) {
-            brojevi.add(stranka.brojPolise());
-        }
-        for (PromjenaEvidencije promjena : promjeneNaCekanju) {
-            if (promjena.prije() != null) {
-                brojevi.remove(promjena.prije().brojPolise());
-            }
-            brojevi.add(promjena.poslije().brojPolise());
-        }
-        return Set.copyOf(brojevi);
+    private void prikaziZapise() {
+        RezultatUcitavanja podaci = imaNesacuvanihIzmjena()
+                ? primijeniNacrte(rezultatUcitavanja)
+                : rezultatUcitavanja;
+        stranke.setAll(podaci.rezultati());
+        brojRezultata.set(podaci.rezultati().size());
+        praznaEvidencija.set(podaci.sveStranke().isEmpty());
+        nemaRezultata.set(!podaci.pretraga().isEmpty()
+                && !podaci.sveStranke().isEmpty() && podaci.rezultati().isEmpty());
     }
 
-    private static List<Stranka> primijeniPromjene(
-            List<Stranka> zapisiServisa, List<PromjenaEvidencije> promjene) {
-        List<Stranka> rezultat = new java.util.ArrayList<>(zapisiServisa);
-        for (PromjenaEvidencije promjena : promjene) {
-            if (promjena.prije() == null) {
-                rezultat.add(promjena.poslije());
-                continue;
+    private RezultatUcitavanja primijeniNacrte(RezultatUcitavanja podaci) {
+        Map<String, PromjenaEvidencije> promjeneSacuvanih = new HashMap<>();
+        List<Stranka> nacrti = new ArrayList<>();
+        for (PromjenaEvidencije promjena : promjeneNaCekanju) {
+            if (promjena.prije() != null) {
+                promjeneSacuvanih.put(promjena.prije().brojPolise(), promjena);
             }
-            for (int i = 0; i < rezultat.size(); i++) {
-                if (rezultat.get(i).brojPolise().equals(promjena.prije().brojPolise())) {
-                    rezultat.set(i, promjena.poslije());
-                    break;
-                }
+            if (promjena.poslije() != null) {
+                nacrti.add(promjena.poslije());
             }
         }
-        return List.copyOf(rezultat);
+
+        Comparator<Stranka> poredak = poredakNacrta(podaci.sortiranje());
+        List<Stranka> sviZapisi = spojiZapise(podaci.sveStranke(), promjeneSacuvanih, nacrti, poredak);
+        List<Stranka> prikaz = podaci.pretraga().isEmpty() ? sviZapisi : spojiZapise(
+                podaci.rezultati(), promjeneSacuvanih, filtriraj(nacrti, podaci.pretraga()), poredak);
+        return new RezultatUcitavanja(sviZapisi, prikaz, podaci.pretraga(), podaci.sortiranje());
+    }
+
+    private static List<Stranka> spojiZapise(
+            List<Stranka> izBaze, Map<String, PromjenaEvidencije> promjeneSacuvanih,
+            List<Stranka> nacrti, Comparator<Stranka> poredak) {
+        List<Stranka> redovi = new ArrayList<>();
+        for (Stranka stranka : izBaze) {
+            if (!promjeneSacuvanih.containsKey(stranka.brojPolise())) {
+                redovi.add(stranka);
+            }
+        }
+        redovi.addAll(nacrti);
+        redovi.sort(poredak);
+        return redovi;
+    }
+
+    private static Comparator<Stranka> poredakNacrta(SortiranjeStranaka sortiranje) {
+        Comparator<String> tekst = Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER);
+        Comparator<Stranka> poredak = switch (sortiranje.polje()) {
+            case BROJ_POLISE -> Comparator.comparing(Stranka::brojPolise, tekst);
+            case IME -> Comparator.comparing(Stranka::ime, tekst);
+            case PREZIME -> Comparator.comparing(Stranka::prezime, tekst);
+            case BROJ_TELEFONA -> Comparator.comparing(Stranka::brojTelefona, tekst);
+            case OSIGURAVAJUCA_KUCA -> Comparator.comparingInt(zapis -> zapis.osiguravajucaKuca().kod());
+            case VRSTA_VOZILA -> Comparator.comparingInt(zapis -> zapis.vrstaVozila().kod());
+            case IME_VOZILA -> Comparator.comparing(Stranka::imeVozila, tekst);
+            case POCETAK_REGISTRACIJE -> Comparator.comparing(Stranka::pocetakRegistracije);
+            case KRAJ_REGISTRACIJE -> Comparator.comparing(Stranka::krajRegistracije);
+            case CIJENA_REGISTRACIJE -> Comparator.comparingLong(zapis -> zapis.cijenaRegistracije().fening());
+            case NAPOMENA -> Comparator.comparing(Stranka::napomena, tekst);
+        };
+        if (sortiranje.smjer() == SmjerSortiranja.OPADAJUCE) {
+            poredak = poredak.reversed();
+        }
+        return poredak.thenComparing(Stranka::brojPolise, tekst);
     }
 
     private static boolean odgovaraPretrazi(Stranka stranka, String trazeniTekst) {
@@ -374,16 +477,10 @@ public final class EvidencijaViewModel implements AutoCloseable {
         return Map.copyOf(rezultat);
     }
 
-    private record RezultatUcitavanja(List<Stranka> sveStranke, List<Stranka> rezultati) {
-        private RezultatUcitavanja {
-            sveStranke = List.copyOf(sveStranke);
-            rezultati = List.copyOf(rezultati);
-        }
-    }
-
-    public record PromjenaEvidencije(Stranka prije, Stranka poslije) {
-        public PromjenaEvidencije {
-            Objects.requireNonNull(poslije, "poslije");
-        }
+    private record RezultatUcitavanja(
+            List<Stranka> sveStranke,
+            List<Stranka> rezultati,
+            String pretraga,
+            SortiranjeStranaka sortiranje) {
     }
 }
