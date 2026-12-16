@@ -56,6 +56,7 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
     private final ReadOnlyObjectWrapper<LocalDate> danas = new ReadOnlyObjectWrapper<>();
     private final Set<String> brojeviSaPrikazanimTelefonom = new LinkedHashSet<>();
     private boolean rasporedPokrenut;
+    private boolean cekaOsvjezavanje;
     private final ScheduledExecutorService raspored =
             Executors.newSingleThreadScheduledExecutor(runnable -> {
                 Thread thread = new Thread(runnable, "sinbase-osvjezavanje-obavjestenja");
@@ -111,10 +112,15 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
     }
 
     public void osvjezi() {
-        if (zatvoren.get() || ucitava.get()) {
+        if (zatvoren.get()) {
+            return;
+        }
+        if (ucitava.get()) {
+            cekaOsvjezavanje = true;
             return;
         }
 
+        cekaOsvjezavanje = false;
         ucitava.set(true);
         Task<RezultatOsvjezavanja> zadatak = new Task<>() {
             @Override
@@ -130,6 +136,10 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
             }
         };
         zadatak.setOnSucceeded(dogadaj -> {
+            if (zatvoren.get() || cekaOsvjezavanje) {
+                zavrsiOsvjezavanje();
+                return;
+            }
             RezultatOsvjezavanja rezultat = zadatak.getValue();
             rezultat.stavke().stream()
                     .filter(stavka -> brojeviSaPrikazanimTelefonom.contains(
@@ -139,15 +149,25 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
             prazno.set(rezultat.stavke().isEmpty());
             prag.set(rezultat.prag());
             danas.set(rezultat.danas());
-            ucitava.set(false);
+            zavrsiOsvjezavanje();
         });
         zadatak.setOnFailed(dogadaj -> {
-            ucitava.set(false);
-            obradaGreske.accept(zadatak.getException());
+            boolean prikaziGresku = !zatvoren.get() && !cekaOsvjezavanje;
+            zavrsiOsvjezavanje();
+            if (prikaziGresku) {
+                obradaGreske.accept(zadatak.getException());
+            }
         });
         Thread radnik = new Thread(zadatak, "sinbase-ucitavanje-obavjestenja");
         radnik.setDaemon(true);
         radnik.start();
+    }
+
+    private void zavrsiOsvjezavanje() {
+        ucitava.set(false);
+        if (cekaOsvjezavanje) {
+            osvjezi();
+        }
     }
 
     public void promijeniVidljivostTelefona(StavkaObavjestenja stavka) {

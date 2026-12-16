@@ -9,6 +9,7 @@ import ba.sinbase.app.view.GlavniProzorController;
 import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
+import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import ba.sinbase.context.SinBaseContext;
 import ba.sinbase.context.SinBaseContextException;
 import ba.sinbase.core.settings.Postavke;
@@ -116,15 +117,18 @@ public final class SinBaseApplication extends Application {
                     obavjestenjaViewModel,
                     poruke,
                     greska -> prikaziGresku(greska, stage));
+            PostavkeViewModel postavkeViewModel = new PostavkeViewModel(
+                    context.postavke(), postavke, greska -> prikaziGresku(greska, stage),
+                    obavjestenjaViewModel::osvjezi);
             navigacija = new Navigacija(
-                    poruke, obavjestenjaViewModel, evidencijaViewModel, themeManager);
+                    poruke, obavjestenjaViewModel, evidencijaViewModel, postavkeViewModel, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
                     SinBaseApplication.class.getResource("view/GlavniProzor.fxml"), poruke);
             ucitavac.setControllerFactory(tip -> {
                 if (tip == GlavniProzorController.class) {
-                    return new GlavniProzorController(viewModel, navigacija, themeManager);
+                    return new GlavniProzorController(viewModel, postavkeViewModel, navigacija, themeManager, poruke);
                 }
                 throw new IllegalStateException();
             });
@@ -145,7 +149,7 @@ public final class SinBaseApplication extends Application {
                 dogadaj.consume();
                 return;
             }
-            if (navigacija != null && !navigacija.dozvoliIzlazakIzEvidencije()) {
+            if (navigacija != null && !navigacija.dozvoliZatvaranje()) {
                 dogadaj.consume();
                 return;
             }

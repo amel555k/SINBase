@@ -48,6 +48,7 @@ public final class EvidencijaController {
     private final EvidencijaViewModel viewModel;
     private final ResourceBundle poruke;
     private final ThemeManager themeManager;
+    private final Obavijesti obavijesti;
     private final PauseTransition odgodaPretrage = new PauseTransition(Duration.millis(250));
 
     @FXML
@@ -93,8 +94,6 @@ public final class EvidencijaController {
     @FXML
     private Label detaljiIzmjena;
     @FXML
-    private VBox izmjeneSacuvane;
-    @FXML
     private Label cuvanje;
     @FXML
     private Button ocistiPretraguDugme;
@@ -110,10 +109,12 @@ public final class EvidencijaController {
     public EvidencijaController(
             EvidencijaViewModel viewModel,
             ResourceBundle poruke,
-            ThemeManager themeManager) {
+            ThemeManager themeManager,
+            Obavijesti obavijesti) {
         this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
         this.poruke = Objects.requireNonNull(poruke, "poruke");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
+        this.obavijesti = Objects.requireNonNull(obavijesti, "obavijesti");
     }
 
     @FXML
@@ -170,7 +171,6 @@ public final class EvidencijaController {
         sacuvajDugme.disableProperty().bind(izmjene.emptyProperty().or(zauzeto));
         odbaciDugme.disableProperty().bind(izmjene.emptyProperty().or(viewModel.cuvaProperty()));
         veziVidljivost(nesacuvaneIzmjene, izmjene.emptyProperty().not());
-        veziVidljivost(izmjeneSacuvane, viewModel.sacuvanoProperty());
         veziVidljivost(cuvanje, viewModel.cuvaProperty());
         detaljiIzmjena.textProperty().bind(Bindings.createStringBinding(() -> {
             long dodano = izmjene.stream().filter(promjena -> promjena.prije() == null).count();
@@ -181,6 +181,7 @@ public final class EvidencijaController {
         viewModel.sacuvanoProperty().addListener((observable, prije, sacuvano) -> {
             if (sacuvano) {
                 tabela.refresh();
+                obavijesti.uspjeh(poruke.getString("evidencija.sacuvano.naslov"));
             }
         });
         ocistiPretraguDugme.disableProperty().bind(pretraga.textProperty().isEmpty());
@@ -201,6 +202,7 @@ public final class EvidencijaController {
         prikaziDijalog(Rezim.DODAVANJE, null).ifPresent(rezultat -> {
             if (rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI) {
                 viewModel.dodajNacrt(rezultat.stranka());
+                obavijesti.informacija(poruke.getString("evidencija.izmjene.dodano"));
             }
         });
     }
@@ -208,14 +210,9 @@ public final class EvidencijaController {
     @FXML
     private void urediZapis() {
         Stranka odabrana = odabraniZapis();
-        if (odabrana == null) {
-            return;
+        if (odabrana != null) {
+            urediZapis(odabrana);
         }
-        prikaziDijalog(Rezim.UREDJIVANJE, odabrana).ifPresent(rezultat -> {
-            if (rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI) {
-                viewModel.azurirajNacrt(odabrana, rezultat.stranka());
-            }
-        });
     }
 
     @FXML
@@ -238,6 +235,7 @@ public final class EvidencijaController {
                 odabrana.brojPolise())) {
             tabela.getSelectionModel().clearSelection();
             viewModel.obrisiNacrt(odabrana);
+            obavijesti.informacija(poruke.getString("evidencija.izmjene.uklonjeno"));
         }
     }
 
@@ -252,6 +250,7 @@ public final class EvidencijaController {
                 "evidencija.odbacivanje.naslov", "evidencija.odbacivanje.opis", "evidencija.odbaci", null)) {
             tabela.getSelectionModel().clearSelection();
             viewModel.odbaciPromjene();
+            obavijesti.informacija(poruke.getString("obavijest.izmjeneOdbacene"));
         }
     }
 
@@ -263,7 +262,11 @@ public final class EvidencijaController {
     private void urediZapis(Stranka stranka) {
         prikaziDijalog(Rezim.UREDJIVANJE, stranka)
                 .filter(rezultat -> rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI)
-                .ifPresent(rezultat -> viewModel.azurirajNacrt(stranka, rezultat.stranka()));
+                .filter(rezultat -> !stranka.equals(rezultat.stranka()))
+                .ifPresent(rezultat -> {
+                    viewModel.azurirajNacrt(stranka, rezultat.stranka());
+                    obavijesti.informacija(poruke.getString("evidencija.izmjene.uredjeno"));
+                });
     }
 
     private Optional<EvidencijaDijalogController.RezultatDijaloga> prikaziDijalog(

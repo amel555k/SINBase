@@ -142,7 +142,8 @@ public final class EvidencijaDijalogController {
                     poruke.getString("evidencija.dialog.uredi"),
                     ButtonBar.ButtonData.OK_DONE);
             dijalog.getDialogPane().getButtonTypes().addAll(zatvori, uredi);
-            postaviKlase(dijalog.getDialogPane().lookupButton(uredi), "button-primary");
+            dugme(zatvori).getStyleClass().add("button-secondary");
+            dugme(uredi).getStyleClass().add("button-primary");
         } else {
             ButtonType odustani = new ButtonType(
                     poruke.getString("evidencija.dialog.odustani"),
@@ -151,9 +152,9 @@ public final class EvidencijaDijalogController {
                     poruke.getString(kljucPotvrde()),
                     ButtonBar.ButtonData.OK_DONE);
             dijalog.getDialogPane().getButtonTypes().addAll(odustani, potvrdi);
-            postaviKlase(dijalog.getDialogPane().lookupButton(odustani), "button-secondary");
+            dugme(odustani).getStyleClass().add("button-secondary");
             Button dugmePotvrde = dugme(potvrdi);
-            postaviKlase(dugmePotvrde, "button-primary");
+            dugmePotvrde.getStyleClass().add("button-primary");
             dugmePotvrde.setDefaultButton(true);
             dugmePotvrde.addEventFilter(ActionEvent.ACTION, dogadaj -> {
                 viewModel.potvrdi();
@@ -375,10 +376,6 @@ public final class EvidencijaDijalogController {
                 promjena -> promjena.getControlNewText().codePointCount(
                         0, promjena.getControlNewText().length()) <= maksimum
                         ? promjena : null));
-    }
-
-    private static void postaviKlase(Node node, String... klase) {
-        node.getStyleClass().setAll(klase);
     }
 
     public enum Akcija {
