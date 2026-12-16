@@ -203,6 +203,22 @@
     -fx-padding: 8px 12px;
 }
 
+.combo-box {
+    -fx-padding: 0;
+}
+
+.combo-box > .list-cell {
+    -fx-padding: 8px 12px;
+}
+
+.date-picker > .text-field,
+.date-picker > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+}
+
 .text-field:hover,
 .combo-box:hover,
 .date-picker:hover,
@@ -633,17 +649,6 @@
     -fx-border-width: 1px;
 }
 
-.privacy-footer {
-    -fx-padding: 0 32px 24px 32px;
-}
-
-.privacy-banner {
-    -fx-padding: 16px;
-    -fx-spacing: 6px;
-    -fx-background-color: -sb-color-accent-soft;
-    -fx-background-radius: 8px;
-}
-
 .placeholder-page {
     -fx-padding: 32px;
     -fx-spacing: 24px;
@@ -670,6 +675,30 @@
 .evidencija-loading {
     -fx-padding: 24px;
     -fx-background-color: -sb-color-bg-base;
+}
+
+.evidencija-dialog {
+    -fx-padding: 24px;
+    -fx-spacing: 20px;
+    -fx-background-color: -sb-color-bg-surface;
+}
+
+.evidencija-dialog .grid-pane {
+    -fx-hgap: 16px;
+    -fx-vgap: 12px;
+}
+
+.evidencija-dialog .text-field,
+.evidencija-dialog .combo-box,
+.evidencija-dialog .date-picker {
+    -fx-min-width: 0;
+    -fx-min-height: 48px;
+    -fx-pref-height: 48px;
+}
+
+.evidencija-dialog .combo-box,
+.evidencija-dialog .date-picker {
+    -fx-padding: 0 12px;
 }
 
 .evidencija-table .table-cell {

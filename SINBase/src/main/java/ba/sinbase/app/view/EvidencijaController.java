@@ -2,6 +2,9 @@ package ba.sinbase.app.view;
 
 import ba.sinbase.app.pomocne.FormatiranjeDatuma;
 import ba.sinbase.app.pomocne.FormatiranjeNovca;
+import ba.sinbase.app.tema.ThemeManager;
+import ba.sinbase.app.viewmodel.EvidencijaDijalogViewModel;
+import ba.sinbase.app.viewmodel.EvidencijaDijalogViewModel.Rezim;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel.Status;
 import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
@@ -10,11 +13,10 @@ import ba.sinbase.core.domain.Stranka;
 import javafx.animation.PauseTransition;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
@@ -25,10 +27,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.text.MessageFormat;
-import java.time.LocalDate;
+import java.io.IOException;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.Optional;
 import java.util.function.Function;
 
 public final class EvidencijaController {
@@ -40,6 +42,7 @@ public final class EvidencijaController {
 
     private final EvidencijaViewModel viewModel;
     private final ResourceBundle poruke;
+    private final ThemeManager themeManager;
     private final PauseTransition odgodaPretrage = new PauseTransition(Duration.millis(250));
 
     @FXML
@@ -86,16 +89,14 @@ public final class EvidencijaController {
     private HBox ucitavanje;
     @FXML
     private ProgressIndicator indikatorUcitavanja;
-    @FXML
-    private Label brojZapisa;
-    @FXML
-    private Label odabir;
-    @FXML
-    private Label prag;
 
-    public EvidencijaController(EvidencijaViewModel viewModel, ResourceBundle poruke) {
+    public EvidencijaController(
+            EvidencijaViewModel viewModel,
+            ResourceBundle poruke,
+            ThemeManager themeManager) {
         this.viewModel = Objects.requireNonNull(viewModel, "viewModel");
         this.poruke = Objects.requireNonNull(poruke, "poruke");
+        this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
     }
 
     @FXML
@@ -146,18 +147,74 @@ public final class EvidencijaController {
             odgodaPretrage.setOnFinished(dogadaj -> viewModel.pretrazi(nova));
             odgodaPretrage.playFromStart();
         });
-        tabela.getItems().addListener((ListChangeListener<Stranka>) promjena -> osvjeziBrojeve());
-        tabela.getSelectionModel().selectedItemProperty().addListener(
-                (observable, prethodni, novi) -> osvjeziBrojeve());
-        viewModel.pragProperty().addListener((observable, prethodni, novi) -> osvjeziPrag());
-        viewModel.danasProperty().addListener((observable, prethodni, novi) -> osvjeziPrag());
-        osvjeziBrojeve();
-        osvjeziPrag();
     }
 
     @FXML
     private void ocistiPretragu() {
         pretraga.clear();
+    }
+
+    @FXML
+    private void dodajZapis() {
+        prikaziDijalog(Rezim.DODAVANJE, null).ifPresent(rezultat -> {
+            if (rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI) {
+                viewModel.dodajNacrt(rezultat.stranka());
+            }
+        });
+    }
+
+    @FXML
+    private void urediZapis() {
+        Stranka odabrana = tabela.getSelectionModel().getSelectedItem();
+        if (odabrana == null) {
+            return;
+        }
+        prikaziDijalog(Rezim.UREDJIVANJE, odabrana).ifPresent(rezultat -> {
+            if (rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI) {
+                viewModel.azurirajNacrt(odabrana, rezultat.stranka());
+            }
+        });
+    }
+
+    @FXML
+    private void prikaziUvid() {
+        Stranka odabrana = tabela.getSelectionModel().getSelectedItem();
+        if (odabrana == null) {
+            return;
+        }
+        prikaziDijalog(Rezim.UVID, odabrana)
+                .filter(rezultat -> rezultat.akcija() == EvidencijaDijalogController.Akcija.UREDI)
+                .ifPresent(rezultat -> urediZapis(rezultat.stranka()));
+    }
+
+    private void urediZapis(Stranka stranka) {
+        prikaziDijalog(Rezim.UREDJIVANJE, stranka)
+                .filter(rezultat -> rezultat.akcija() == EvidencijaDijalogController.Akcija.POTVRDI)
+                .ifPresent(rezultat -> viewModel.azurirajNacrt(stranka, rezultat.stranka()));
+    }
+
+    private Optional<EvidencijaDijalogController.RezultatDijaloga> prikaziDijalog(
+            Rezim rezim, Stranka stranka) {
+        EvidencijaDijalogViewModel dijalogViewModel =
+                viewModel.napraviDijalogViewModel(stranka, rezim);
+        try {
+            FXMLLoader ucitavac = new FXMLLoader(
+                    EvidencijaController.class.getResource("EvidencijaDijalogView.fxml"), poruke);
+            ucitavac.setControllerFactory(tip -> {
+                if (tip == EvidencijaDijalogController.class) {
+                    return new EvidencijaDijalogController(dijalogViewModel, poruke);
+                }
+                throw new IllegalStateException();
+            });
+            ucitavac.load();
+            EvidencijaDijalogController kontroler = ucitavac.getController();
+            return kontroler.prikazi((Stage) tabela.getScene().getWindow(), themeManager);
+        } catch (IOException greska) {
+            viewModel.prijaviGresku(greska);
+            return Optional.empty();
+        } finally {
+            dijalogViewModel.close();
+        }
     }
 
     private void poveziKolone() {
@@ -210,28 +267,6 @@ public final class EvidencijaController {
             viewModel.sortiraj(polje, smjer);
             return true;
         });
-    }
-
-    private void osvjeziBrojeve() {
-        brojZapisa.setText(MessageFormat.format(
-                poruke.getString("evidencija.brojZapisa"),
-                viewModel.brojRezultataProperty().get()));
-        Stranka odabrana = tabela.getSelectionModel().getSelectedItem();
-        odabir.setText(odabrana == null
-                ? poruke.getString("evidencija.bezOdabira")
-                : MessageFormat.format(
-                        poruke.getString("evidencija.odabrana"),
-                        odabrana.brojPolise()));
-    }
-
-    private void osvjeziPrag() {
-        LocalDate danas = viewModel.danasProperty().get();
-        Object[] argumenti = danas == null
-                ? new Object[]{viewModel.pragProperty().get(), poruke.getString("evidencija.datum.ucitava")}
-                : new Object[]{
-                        viewModel.pragProperty().get(),
-                        FormatiranjeDatuma.formatiraj(danas)};
-        prag.setText(MessageFormat.format(poruke.getString("evidencija.prag"), argumenti));
     }
 
     private static void veziVidljivost(Node node, javafx.beans.value.ObservableBooleanValue vidljivost) {

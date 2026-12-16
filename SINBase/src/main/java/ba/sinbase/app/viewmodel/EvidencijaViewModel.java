@@ -18,8 +18,11 @@ import javafx.beans.property.ReadOnlyListWrapper;
 import javafx.beans.property.ReadOnlyLongProperty;
 import javafx.beans.property.ReadOnlyLongWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyListProperty;
+import javafx.beans.property.ReadOnlyListWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 
 import java.text.Normalizer;
@@ -51,6 +54,8 @@ public final class EvidencijaViewModel implements AutoCloseable {
     private final ReadOnlyBooleanWrapper nemaRezultata = new ReadOnlyBooleanWrapper(false);
     private final ReadOnlyIntegerWrapper brojRezultata = new ReadOnlyIntegerWrapper();
     private final ReadOnlyLongWrapper statusVerzija = new ReadOnlyLongWrapper();
+    private final ReadOnlyListWrapper<PromjenaEvidencije> promjeneNaCekanju =
+            new ReadOnlyListWrapper<>(FXCollections.observableArrayList());
     private final ListChangeListener<StavkaObavjestenja> slusacObavjestenja;
     private final ExecutorService izvrsilac = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "sinbase-ucitavanje-evidencije");
@@ -111,6 +116,10 @@ public final class EvidencijaViewModel implements AutoCloseable {
         return statusVerzija.getReadOnlyProperty();
     }
 
+    public ReadOnlyListProperty<PromjenaEvidencije> promjeneNaCekanjuProperty() {
+        return promjeneNaCekanju.getReadOnlyProperty();
+    }
+
     public ReadOnlyIntegerProperty pragProperty() {
         return obavjestenjaViewModel.pragProperty();
     }
@@ -133,6 +142,53 @@ public final class EvidencijaViewModel implements AutoCloseable {
 
     public Status statusZa(Stranka stranka) {
         return statusiPoBrojuPolise.get(Objects.requireNonNull(stranka, "stranka").brojPolise());
+    }
+
+    public EvidencijaDijalogViewModel napraviDijalogViewModel(
+            Stranka original, EvidencijaDijalogViewModel.Rezim rezim) {
+        return new EvidencijaDijalogViewModel(
+                evidencijaService,
+                original,
+                rezim,
+                brojeviPolisaUUpotrebi(),
+                obradaGreske);
+    }
+
+    public void prijaviGresku(Throwable greska) {
+        obradaGreske.accept(Objects.requireNonNull(greska, "greska"));
+    }
+
+    public void dodajNacrt(Stranka stranka) {
+        Stranka noviZapis = Objects.requireNonNull(stranka, "stranka");
+        promjeneNaCekanju.add(new PromjenaEvidencije(null, noviZapis));
+        pokreniUcitavanje();
+    }
+
+    public void azurirajNacrt(Stranka original, Stranka izmijenjena) {
+        Stranka stariZapis = Objects.requireNonNull(original, "original");
+        Stranka noviZapis = Objects.requireNonNull(izmijenjena, "izmijenjena");
+        ObservableList<PromjenaEvidencije> promjene = promjeneNaCekanju.get();
+        int postojecaPromjena = -1;
+        for (int i = 0; i < promjene.size(); i++) {
+            PromjenaEvidencije promjena = promjene.get(i);
+            if ((promjena.prije() == null
+                    && promjena.poslije().brojPolise().equals(stariZapis.brojPolise()))
+                    || (promjena.prije() != null
+                    && promjena.prije().brojPolise().equals(stariZapis.brojPolise()))) {
+                postojecaPromjena = i;
+                break;
+            }
+        }
+        PromjenaEvidencije novaPromjena = postojecaPromjena >= 0
+                && promjene.get(postojecaPromjena).prije() == null
+                ? new PromjenaEvidencije(null, noviZapis)
+                : new PromjenaEvidencije(stariZapis, noviZapis);
+        if (postojecaPromjena >= 0) {
+            promjene.set(postojecaPromjena, novaPromjena);
+        } else {
+            promjene.add(novaPromjena);
+        }
+        pokreniUcitavanje();
     }
 
     public void ucitaj() {
@@ -202,10 +258,12 @@ public final class EvidencijaViewModel implements AutoCloseable {
         ucitava.set(true);
         String pretraga = izrazPretrage.trim();
         SortiranjeStranaka trenutnoSortiranje = sortiranje;
+        List<PromjenaEvidencije> lokalnePromjene = List.copyOf(promjeneNaCekanju.get());
         Task<RezultatUcitavanja> zadatak = new Task<>() {
             @Override
             protected RezultatUcitavanja call() {
-                List<Stranka> sviZapisi = evidencijaService.pronadjiSve(trenutnoSortiranje);
+                List<Stranka> zapisiServisa = evidencijaService.pronadjiSve(trenutnoSortiranje);
+                List<Stranka> sviZapisi = primijeniPromjene(zapisiServisa, lokalnePromjene);
                 List<Stranka> rezultatiServisa = pretraga.isEmpty()
                         ? sviZapisi
                         : evidencijaService.pretrazi(pretraga, trenutnoSortiranje);
@@ -257,6 +315,38 @@ public final class EvidencijaViewModel implements AutoCloseable {
         statusVerzija.set(statusVerzija.get() + 1);
     }
 
+    private Set<String> brojeviPolisaUUpotrebi() {
+        Set<String> brojevi = new HashSet<>();
+        for (Stranka stranka : sveStranke) {
+            brojevi.add(stranka.brojPolise());
+        }
+        for (PromjenaEvidencije promjena : promjeneNaCekanju) {
+            if (promjena.prije() != null) {
+                brojevi.remove(promjena.prije().brojPolise());
+            }
+            brojevi.add(promjena.poslije().brojPolise());
+        }
+        return Set.copyOf(brojevi);
+    }
+
+    private static List<Stranka> primijeniPromjene(
+            List<Stranka> zapisiServisa, List<PromjenaEvidencije> promjene) {
+        List<Stranka> rezultat = new java.util.ArrayList<>(zapisiServisa);
+        for (PromjenaEvidencije promjena : promjene) {
+            if (promjena.prije() == null) {
+                rezultat.add(promjena.poslije());
+                continue;
+            }
+            for (int i = 0; i < rezultat.size(); i++) {
+                if (rezultat.get(i).brojPolise().equals(promjena.prije().brojPolise())) {
+                    rezultat.set(i, promjena.poslije());
+                    break;
+                }
+            }
+        }
+        return List.copyOf(rezultat);
+    }
+
     private static boolean odgovaraPretrazi(Stranka stranka, String trazeniTekst) {
         return normalizuj(stranka.brojPolise()).contains(trazeniTekst)
                 || normalizuj(stranka.ime()).contains(trazeniTekst)
@@ -288,6 +378,12 @@ public final class EvidencijaViewModel implements AutoCloseable {
         private RezultatUcitavanja {
             sveStranke = List.copyOf(sveStranke);
             rezultati = List.copyOf(rezultati);
+        }
+    }
+
+    public record PromjenaEvidencije(Stranka prije, Stranka poslije) {
+        public PromjenaEvidencije {
+            Objects.requireNonNull(poslije, "poslije");
         }
     }
 }

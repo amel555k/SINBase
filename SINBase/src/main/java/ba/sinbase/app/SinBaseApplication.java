@@ -115,7 +115,7 @@ public final class SinBaseApplication extends Application {
                     poruke,
                     greska -> prikaziGresku(greska, stage));
             Navigacija navigacija = new Navigacija(
-                    poruke, obavjestenjaViewModel, evidencijaViewModel);
+                    poruke, obavjestenjaViewModel, evidencijaViewModel, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
