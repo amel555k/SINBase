@@ -1,7 +1,9 @@
 package ba.sinbase.app.navigacija;
 
 import ba.sinbase.app.view.EkranModulaController;
+import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
+import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -20,6 +22,7 @@ public final class Navigacija {
 
     private final ResourceBundle poruke;
     private final ObavjestenjaViewModel obavjestenjaViewModel;
+    private final EvidencijaViewModel evidencijaViewModel;
     private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
     private StackPane sadrzaj;
     private ToggleGroup grupaNavigacije;
@@ -27,10 +30,13 @@ public final class Navigacija {
 
     public Navigacija(
             ResourceBundle poruke,
-            ObavjestenjaViewModel obavjestenjaViewModel) {
+            ObavjestenjaViewModel obavjestenjaViewModel,
+            EvidencijaViewModel evidencijaViewModel) {
         this.poruke = Objects.requireNonNull(poruke, "poruke");
         this.obavjestenjaViewModel =
                 Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
+        this.evidencijaViewModel =
+                Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
     }
 
     public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije) throws IOException {
@@ -39,7 +45,9 @@ public final class Navigacija {
         prikazi.put(Ekran.GLAVNI_MENI, ucitajGlavniMeni());
         for (Ekran ekran : Ekran.values()) {
             if (ekran != Ekran.GLAVNI_MENI) {
-                prikazi.put(ekran, ucitajEkranModula(ekran));
+                prikazi.put(ekran, ekran == Ekran.EVIDENCIJA
+                        ? ucitajEvidenciju()
+                        : ucitajEkranModula(ekran));
             }
         }
         obavjestenjaViewModel.pokreni();
@@ -54,6 +62,10 @@ public final class Navigacija {
         Ekran ekran = Objects.requireNonNull(odrediste, "odrediste");
         Parent prikaz = Objects.requireNonNull(prikazi.get(ekran), ekran.name());
         sadrzaj.getChildren().setAll(prikaz);
+        if (ekran == Ekran.EVIDENCIJA) {
+            obavjestenjaViewModel.osvjezi();
+            evidencijaViewModel.ucitaj();
+        }
         if (ekran == Ekran.GLAVNI_MENI && trenutniEkran != Ekran.GLAVNI_MENI) {
             obavjestenjaViewModel.osvjezi();
         }
@@ -72,6 +84,18 @@ public final class Navigacija {
         ucitavac.setControllerFactory(tip -> {
             if (tip == GlavniMeniController.class) {
                 return new GlavniMeniController(this, obavjestenjaViewModel, poruke);
+            }
+            throw new IllegalStateException();
+        });
+        return ucitavac.load();
+    }
+
+    private Parent ucitajEvidenciju() throws IOException {
+        FXMLLoader ucitavac = new FXMLLoader(
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "EvidencijaView.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> {
+            if (tip == EvidencijaController.class) {
+                return new EvidencijaController(evidencijaViewModel, poruke);
             }
             throw new IllegalStateException();
         });
