@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
@@ -56,12 +55,4 @@
     <center>
         <StackPane fx:id="sadrzaj" styleClass="page-container"/>
     </center>
-    <bottom>
-        <HBox styleClass="privacy-footer">
-            <VBox spacing="6.0" styleClass="privacy-banner">
-                <Label text="%meni.privatnost.naslov" styleClass="body-strong"/>
-                <Label text="%meni.privatnost.opis" styleClass="text-secondary"/>
-            </VBox>
-        </HBox>
-    </bottom>
 </BorderPane>

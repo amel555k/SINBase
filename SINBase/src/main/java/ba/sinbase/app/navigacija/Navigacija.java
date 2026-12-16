@@ -3,6 +3,7 @@ package ba.sinbase.app.navigacija;
 import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
+import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import javafx.fxml.FXMLLoader;
@@ -23,6 +24,7 @@ public final class Navigacija {
     private final ResourceBundle poruke;
     private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final EvidencijaViewModel evidencijaViewModel;
+    private final ThemeManager themeManager;
     private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
     private StackPane sadrzaj;
     private ToggleGroup grupaNavigacije;
@@ -31,12 +33,14 @@ public final class Navigacija {
     public Navigacija(
             ResourceBundle poruke,
             ObavjestenjaViewModel obavjestenjaViewModel,
-            EvidencijaViewModel evidencijaViewModel) {
+            EvidencijaViewModel evidencijaViewModel,
+            ThemeManager themeManager) {
         this.poruke = Objects.requireNonNull(poruke, "poruke");
         this.obavjestenjaViewModel =
                 Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
         this.evidencijaViewModel =
                 Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
+        this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
     }
 
     public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije) throws IOException {
@@ -95,7 +99,7 @@ public final class Navigacija {
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "EvidencijaView.fxml"), poruke);
         ucitavac.setControllerFactory(tip -> {
             if (tip == EvidencijaController.class) {
-                return new EvidencijaController(evidencijaViewModel, poruke);
+                return new EvidencijaController(evidencijaViewModel, poruke, themeManager);
             }
             throw new IllegalStateException();
         });

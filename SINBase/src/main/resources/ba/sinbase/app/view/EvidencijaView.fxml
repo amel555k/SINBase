@@ -27,9 +27,12 @@
                 <Label text="%evidencija.pretraga.opis" styleClass="caption"/>
             </VBox>
             <HBox spacing="8.0" styleClass="evidencija-actions">
-                <Button text="%evidencija.dodaj" styleClass="button-secondary"/>
-                <Button fx:id="urediDugme" text="%evidencija.uredi" styleClass="button-secondary"/>
-                <Button fx:id="uvidDugme" text="%evidencija.uvid" styleClass="button-secondary"/>
+                <Button fx:id="dodajDugme" text="%evidencija.dodaj" styleClass="button-secondary"
+                        onAction="#dodajZapis"/>
+                <Button fx:id="urediDugme" text="%evidencija.uredi" styleClass="button-secondary"
+                        onAction="#urediZapis"/>
+                <Button fx:id="uvidDugme" text="%evidencija.uvid" styleClass="button-secondary"
+                        onAction="#prikaziUvid"/>
                 <Button fx:id="obrisiDugme" text="%evidencija.obrisi" styleClass="button-danger"/>
                 <Button fx:id="sacuvajDugme" text="%evidencija.sacuvaj" styleClass="button-primary"/>
                 <Button fx:id="ocistiPretraguDugme"
@@ -82,16 +85,6 @@
                     <Label text="%evidencija.ucitavanje" styleClass="text-secondary"/>
                 </HBox>
             </StackPane>
-            <VBox spacing="12.0">
-                <HBox spacing="20.0">
-                    <Label fx:id="brojZapisa" text="%evidencija.brojZapisa"
-                           styleClass="caption"/>
-                    <Label fx:id="odabir" text="%evidencija.bezOdabira"
-                           styleClass="caption"/>
-                </HBox>
-                <Label fx:id="prag" text="%evidencija.prag" styleClass="caption"/>
-                <Label text="%evidencija.status.legenda" styleClass="caption"/>
-            </VBox>
         </VBox>
     </content>
 </ScrollPane>
