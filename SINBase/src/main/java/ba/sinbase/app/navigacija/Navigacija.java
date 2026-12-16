@@ -2,6 +2,7 @@ package ba.sinbase.app.navigacija;
 
 import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.GlavniMeniController;
+import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Toggle;
@@ -18,12 +19,18 @@ public final class Navigacija {
     private static final String PUTANJA_POGLEDA = "/ba/sinbase/app/view/";
 
     private final ResourceBundle poruke;
+    private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
     private StackPane sadrzaj;
     private ToggleGroup grupaNavigacije;
+    private Ekran trenutniEkran;
 
-    public Navigacija(ResourceBundle poruke) {
+    public Navigacija(
+            ResourceBundle poruke,
+            ObavjestenjaViewModel obavjestenjaViewModel) {
         this.poruke = Objects.requireNonNull(poruke, "poruke");
+        this.obavjestenjaViewModel =
+                Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
     }
 
     public void povezi(StackPane sadrzaj, ToggleGroup grupaNavigacije) throws IOException {
@@ -35,6 +42,7 @@ public final class Navigacija {
                 prikazi.put(ekran, ucitajEkranModula(ekran));
             }
         }
+        obavjestenjaViewModel.pokreni();
         otvori(Ekran.GLAVNI_MENI);
     }
 
@@ -46,6 +54,10 @@ public final class Navigacija {
         Ekran ekran = Objects.requireNonNull(odrediste, "odrediste");
         Parent prikaz = Objects.requireNonNull(prikazi.get(ekran), ekran.name());
         sadrzaj.getChildren().setAll(prikaz);
+        if (ekran == Ekran.GLAVNI_MENI && trenutniEkran != Ekran.GLAVNI_MENI) {
+            obavjestenjaViewModel.osvjezi();
+        }
+        trenutniEkran = ekran;
         for (Toggle toggle : grupaNavigacije.getToggles()) {
             if (ekran.name().equals(toggle.getUserData())) {
                 grupaNavigacije.selectToggle(toggle);
@@ -59,7 +71,7 @@ public final class Navigacija {
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "GlavniMeni.fxml"), poruke);
         ucitavac.setControllerFactory(tip -> {
             if (tip == GlavniMeniController.class) {
-                return new GlavniMeniController(this);
+                return new GlavniMeniController(this, obavjestenjaViewModel, poruke);
             }
             throw new IllegalStateException();
         });
