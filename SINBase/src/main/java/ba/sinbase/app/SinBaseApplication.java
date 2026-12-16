@@ -7,6 +7,7 @@ import ba.sinbase.app.pomocne.ObradaGresaka;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.view.GlavniProzorController;
 import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
+import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import ba.sinbase.context.SinBaseContext;
 import ba.sinbase.context.SinBaseContextException;
@@ -29,6 +30,7 @@ public final class SinBaseApplication extends Application {
     private ThemeManager themeManager;
     private GalerijaViewModel galerijaViewModel;
     private ObavjestenjaViewModel obavjestenjaViewModel;
+    private EvidencijaViewModel evidencijaViewModel;
 
     @Override
     public void start(Stage stage) {
@@ -107,7 +109,13 @@ public final class SinBaseApplication extends Application {
                     context.postavke(),
                     Clock.systemDefaultZone(),
                     greska -> prikaziGresku(greska, stage));
-            Navigacija navigacija = new Navigacija(poruke, obavjestenjaViewModel);
+            evidencijaViewModel = new EvidencijaViewModel(
+                    context.evidencija(),
+                    obavjestenjaViewModel,
+                    poruke,
+                    greska -> prikaziGresku(greska, stage));
+            Navigacija navigacija = new Navigacija(
+                    poruke, obavjestenjaViewModel, evidencijaViewModel);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
@@ -154,6 +162,10 @@ public final class SinBaseApplication extends Application {
     }
 
     private void zatvoriKontekst() {
+        if (evidencijaViewModel != null) {
+            evidencijaViewModel.close();
+            evidencijaViewModel = null;
+        }
         if (obavjestenjaViewModel != null) {
             obavjestenjaViewModel.close();
             obavjestenjaViewModel = null;
