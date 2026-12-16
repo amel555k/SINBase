@@ -3,18 +3,11 @@ package ba.sinbase.app.viewmodel;
 import ba.sinbase.app.viewmodel.EvidencijaDijalogViewModel.Rezim;
 import ba.sinbase.core.domain.Novac;
 import ba.sinbase.core.domain.OsiguravajucaKuca;
-import ba.sinbase.core.domain.SortiranjeStranaka;
-import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.core.domain.VrstaVozilaStranke;
-import ba.sinbase.core.evidencija.EvidencijaStranakaService;
-import ba.sinbase.core.port.StrankaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,14 +35,8 @@ class EvidencijaDijalogViewModelTest {
     @Test
     @DisplayName("prije potvrde označava obavezna i neispravna polja")
     void validiraObaveznaPoljaIPeriodDatuma() {
-        EvidencijaDijalogViewModel viewModel = new EvidencijaDijalogViewModel(
-                new EvidencijaStranakaService(new PrazanRepository()),
-                null,
-                Rezim.DODAVANJE,
-                java.util.Set.of(),
-                greska -> {
-                    throw new AssertionError(greska);
-                });
+        EvidencijaDijalogViewModel viewModel =
+                new EvidencijaDijalogViewModel(null, Rezim.DODAVANJE, false);
         viewModel.brojPoliseProperty().set("POLISA-1");
         viewModel.imeProperty().set("Test");
         viewModel.prezimeProperty().set("Demo");
@@ -64,38 +51,5 @@ class EvidencijaDijalogViewModelTest {
 
         assertThat(viewModel.greske())
                 .containsEntry("krajRegistracije", "evidencija.dialog.greska.period");
-        viewModel.close();
-    }
-
-    private static final class PrazanRepository implements StrankaRepository {
-        @Override
-        public void dodaj(Stranka stranka) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public void azuriraj(String stariBrojPolise, Stranka stranka) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public Optional<Stranka> pronadji(String brojPolise) {
-            return Optional.empty();
-        }
-
-        @Override
-        public List<Stranka> pronadjiSve(SortiranjeStranaka sortiranje) {
-            return new ArrayList<>();
-        }
-
-        @Override
-        public List<Stranka> pretrazi(String izraz, SortiranjeStranaka sortiranje) {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean obrisi(String brojPolise) {
-            throw new UnsupportedOperationException();
-        }
     }
 }

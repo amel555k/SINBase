@@ -1,6 +1,7 @@
 package ba.sinbase.core.evidencija;
 
 import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.SortiranjeStranaka;
 import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.core.port.StrankaRepository;
@@ -14,6 +15,13 @@ public final class EvidencijaStranakaService {
 
     public EvidencijaStranakaService(StrankaRepository repository) {
         this.repository = Objects.requireNonNull(repository);
+    }
+
+    public void sacuvajPromjene(List<PromjenaEvidencije> promjene) {
+        List<PromjenaEvidencije> zapisi = List.copyOf(promjene);
+        if (!zapisi.isEmpty()) {
+            repository.sacuvajPromjene(zapisi);
+        }
     }
 
     public Stranka dodaj(Stranka stranka) {

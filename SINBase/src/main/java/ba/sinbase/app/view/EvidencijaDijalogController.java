@@ -156,14 +156,9 @@ public final class EvidencijaDijalogController {
             postaviKlase(dugmePotvrde, "button-primary");
             dugmePotvrde.setDefaultButton(true);
             dugmePotvrde.addEventFilter(ActionEvent.ACTION, dogadaj -> {
+                viewModel.potvrdi();
                 if (viewModel.rezultatProperty().get() == null) {
                     dogadaj.consume();
-                    viewModel.potvrdi();
-                }
-            });
-            viewModel.rezultatProperty().addListener((observable, prethodni, rezultat) -> {
-                if (rezultat != null && dijalog.isShowing()) {
-                    dugmePotvrde.fire();
                 }
             });
         }
@@ -282,34 +277,17 @@ public final class EvidencijaDijalogController {
     private void poveziStanja() {
         boolean samoZaCitanje = viewModel.rezim() == Rezim.UVID;
         brojPolise.editableProperty().set(!samoZaCitanje && !viewModel.brojPoliseZakljucan());
-        brojPolise.disableProperty().bind(viewModel.provjeravaProperty());
         ime.editableProperty().set(!samoZaCitanje);
         prezime.editableProperty().set(!samoZaCitanje);
         telefon.editableProperty().set(!samoZaCitanje);
         imeVozila.editableProperty().set(!samoZaCitanje);
         cijena.editableProperty().set(!samoZaCitanje);
         napomena.editableProperty().set(!samoZaCitanje);
-        ime.disableProperty().bind(viewModel.provjeravaProperty());
-        prezime.disableProperty().bind(viewModel.provjeravaProperty());
-        telefon.disableProperty().bind(viewModel.provjeravaProperty());
-        imeVozila.disableProperty().bind(viewModel.provjeravaProperty());
-        cijena.disableProperty().bind(viewModel.provjeravaProperty());
-        napomena.disableProperty().bind(viewModel.provjeravaProperty());
-        osiguravajucaKuca.disableProperty().bind(
-                viewModel.provjeravaProperty().or(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> samoZaCitanje)));
-        vrstaVozila.disableProperty().bind(
-                viewModel.provjeravaProperty().or(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> samoZaCitanje)));
-        pocetakRegistracije.disableProperty().bind(
-                viewModel.provjeravaProperty().or(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> samoZaCitanje)));
-        krajRegistracije.disableProperty().bind(
-                viewModel.provjeravaProperty().or(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> samoZaCitanje)));
-        brojPolise.disableProperty().bind(
-                viewModel.provjeravaProperty().or(javafx.beans.binding.Bindings.createBooleanBinding(
-                        () -> samoZaCitanje || viewModel.brojPoliseZakljucan())));
+        osiguravajucaKuca.setDisable(samoZaCitanje);
+        vrstaVozila.setDisable(samoZaCitanje);
+        pocetakRegistracije.setDisable(samoZaCitanje);
+        krajRegistracije.setDisable(samoZaCitanje);
+        brojPolise.setDisable(samoZaCitanje || viewModel.brojPoliseZakljucan());
     }
 
     private void osvjeziGresku(String polje) {

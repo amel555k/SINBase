@@ -33,13 +33,28 @@
                         onAction="#urediZapis"/>
                 <Button fx:id="uvidDugme" text="%evidencija.uvid" styleClass="button-secondary"
                         onAction="#prikaziUvid"/>
-                <Button fx:id="obrisiDugme" text="%evidencija.obrisi" styleClass="button-danger"/>
-                <Button fx:id="sacuvajDugme" text="%evidencija.sacuvaj" styleClass="button-primary"/>
+                <Button fx:id="obrisiDugme" text="%evidencija.obrisi" styleClass="button-danger"
+                        onAction="#obrisiZapis"/>
+                <Button fx:id="sacuvajDugme" text="%evidencija.sacuvaj" styleClass="button-primary"
+                        onAction="#sacuvajPromjene"/>
+                <Button fx:id="odbaciDugme" text="%evidencija.odbaci" styleClass="button-secondary"
+                        onAction="#odbaciPromjene"/>
                 <Button fx:id="ocistiPretraguDugme"
                         text="%evidencija.pretraga.ocisti"
                         styleClass="button-secondary"
                         onAction="#ocistiPretragu"/>
             </HBox>
+            <VBox fx:id="nesacuvaneIzmjene" spacing="4.0" styleClass="message-warning"
+                  visible="false" managed="false">
+                <Label text="%evidencija.izmjene.naslov" styleClass="body-strong"/>
+                <Label fx:id="detaljiIzmjena" styleClass="caption" wrapText="true"/>
+            </VBox>
+            <VBox fx:id="izmjeneSacuvane" spacing="4.0" styleClass="message-success"
+                  visible="false" managed="false">
+                <Label text="%evidencija.sacuvano.naslov" styleClass="body-strong"/>
+            </VBox>
+            <Label fx:id="cuvanje" text="%evidencija.cuvanje" styleClass="text-secondary"
+                   visible="false" managed="false"/>
             <StackPane minHeight="260.0" VBox.vgrow="ALWAYS">
                 <TableView fx:id="tabela" styleClass="evidencija-table"
                            minHeight="260.0">

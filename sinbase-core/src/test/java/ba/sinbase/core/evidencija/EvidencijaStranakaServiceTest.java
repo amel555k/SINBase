@@ -6,6 +6,7 @@ import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
 import ba.sinbase.core.domain.PoslovnaGreska;
 import ba.sinbase.core.domain.SmjerSortiranja;
 import ba.sinbase.core.domain.SortiranjeStranaka;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.core.domain.VrstaVozilaStranke;
 import ba.sinbase.core.port.StrankaRepository;
@@ -124,6 +125,11 @@ class EvidencijaStranakaServiceTest {
     }
 
     private static final class InMemoryStrankaRepository implements StrankaRepository {
+        @Override
+        public void sacuvajPromjene(List<PromjenaEvidencije> promjene) {
+            throw new UnsupportedOperationException();
+        }
+
         private final Map<String, Stranka> stranke = new HashMap<>();
 
         @Override

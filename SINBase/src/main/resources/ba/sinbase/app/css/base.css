@@ -372,6 +372,15 @@
     -fx-background-color: -sb-color-row-expired-bg;
 }
 
+.table-row-cell.row-pending-change,
+.table-row-cell.row-pending-change:filled:selected,
+.table-row-cell.row-pending-change:filled:hover {
+    -fx-background-color: -sb-color-row-expiring-bg;
+    -fx-border-color: -sb-color-row-expiring-bg -sb-color-row-expiring-bg
+        -sb-color-border-default -sb-color-accent-default;
+    -fx-border-width: 0 0 1px 4px;
+}
+
 .table-row-cell:focused {
     -fx-border-color: -sb-color-focus-ring;
     -fx-border-width: 2px;
