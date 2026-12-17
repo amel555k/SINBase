@@ -13,14 +13,14 @@ public final class ObrasciService {
     }
 
     public byte[] generisi(PodaciObrasca podaci) {
-        if (podaci == null) {
-            throw new PoslovnaGreska("obrasci.unos.obavezan");
-        }
         validiraj(podaci);
         return generator.generisi(podaci);
     }
 
-    private void validiraj(PodaciObrasca podaci) {
+    public void validiraj(PodaciObrasca podaci) {
+        if (podaci == null) {
+            throw new PoslovnaGreska("obrasci.unos.obavezan");
+        }
         if (podaci instanceof PodaciIzjaveGubitakPolice izjava) {
             obavezno(izjava.imePrezime(), izjava.jmbg(), izjava.adresa(), izjava.brojPolice(),
                     izjava.osiguravajuceDrustvo(), izjava.vrstaITipVozila(), izjava.brojSasije(),

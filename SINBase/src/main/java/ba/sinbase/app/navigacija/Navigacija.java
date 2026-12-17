@@ -5,10 +5,12 @@ import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
 import ba.sinbase.app.view.Obavijesti;
+import ba.sinbase.app.view.ObrasciController;
 import ba.sinbase.app.view.PostavkeController;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
+import ba.sinbase.app.viewmodel.ObrasciViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
 import javafx.fxml.FXMLLoader;
@@ -29,6 +31,7 @@ public final class Navigacija {
     private final ResourceBundle poruke;
     private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final EvidencijaViewModel evidencijaViewModel;
+    private final ObrasciViewModel obrasciViewModel;
     private final ThemeManager themeManager;
     private final PostavkeViewModel postavkeViewModel;
     private final RezervneKopijeViewModel rezervneKopije;
@@ -42,6 +45,7 @@ public final class Navigacija {
             ResourceBundle poruke,
             ObavjestenjaViewModel obavjestenjaViewModel,
             EvidencijaViewModel evidencijaViewModel,
+            ObrasciViewModel obrasciViewModel,
             PostavkeViewModel postavkeViewModel,
             RezervneKopijeViewModel rezervneKopije,
             ThemeManager themeManager) {
@@ -50,6 +54,7 @@ public final class Navigacija {
                 Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
         this.evidencijaViewModel =
                 Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
+        this.obrasciViewModel = Objects.requireNonNull(obrasciViewModel, "obrasciViewModel");
         this.postavkeViewModel = Objects.requireNonNull(postavkeViewModel, "postavkeViewModel");
         this.rezervneKopije = Objects.requireNonNull(rezervneKopije, "rezervneKopije");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
@@ -65,7 +70,8 @@ public final class Navigacija {
                 case GLAVNI_MENI -> ucitajGlavniMeni();
                 case EVIDENCIJA -> ucitajEvidenciju();
                 case POSTAVKE -> ucitajPostavke();
-                case KALKULATOR, OBRASCI -> ucitajEkranModula();
+                case OBRASCI -> ucitajObrasce();
+                case KALKULATOR -> ucitajEkranModula();
             };
             prikazi.put(ekran, prikaz);
         }
@@ -163,6 +169,13 @@ public final class Navigacija {
                 .or(postavkeViewModel.zauzetoProperty());
         ucitavac.setControllerFactory(tip ->
                 new PostavkeController(postavkeViewModel, rezervneKopije, aktivniUpiti, themeManager, poruke, obavijesti));
+        return ucitavac.load();
+    }
+
+    private Parent ucitajObrasce() throws IOException {
+        FXMLLoader ucitavac = new FXMLLoader(
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "ObrasciView.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> new ObrasciController(obrasciViewModel, poruke));
         return ucitavac.load();
     }
 

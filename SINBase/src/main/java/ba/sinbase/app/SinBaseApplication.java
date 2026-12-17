@@ -9,6 +9,7 @@ import ba.sinbase.app.view.GlavniProzorController;
 import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
+import ba.sinbase.app.viewmodel.ObrasciViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
 import ba.sinbase.context.SinBaseContext;
@@ -134,8 +135,10 @@ public final class SinBaseApplication extends Application {
                     obavjestenjaViewModel.osvjezi();
                 }
             });
+            ObrasciViewModel obrasciViewModel = new ObrasciViewModel(
+                    context.obrasci(), greska -> prikaziGresku(greska, stage));
             navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
-                    postavkeViewModel, rezervneKopije, themeManager);
+                    obrasciViewModel, postavkeViewModel, rezervneKopije, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(

@@ -716,7 +716,8 @@
     -fx-padding: 32px;
 }
 
-.postavke-kartica {
+.postavke-kartica,
+.obrasci-kartica {
     -fx-padding: 24px;
     -fx-background-color: -sb-color-bg-surface;
     -fx-border-color: -sb-color-border-default;
@@ -796,4 +797,8 @@
 
 .prekidac-rezima:nocni .ikona-rezima {
     -fx-shape: "M12 6 A6 6 0 1 1 12 18 A6 6 0 1 1 12 6 Z M11 0 H13 V4 H11 Z M11 20 H13 V24 H11 Z M0 11 H4 V13 H0 Z M20 11 H24 V13 H20 Z M3 4.5 L4.5 3 L7.5 6 L6 7.5 Z M16.5 18 L18 16.5 L21 19.5 L19.5 21 Z M3 19.5 L6 16.5 L7.5 18 L4.5 21 Z M16.5 6 L19.5 3 L21 4.5 L18 7.5 Z";
+}
+
+.obrasci-page {
+    -fx-padding: 32px;
 }
