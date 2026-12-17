@@ -11,6 +11,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ObrasciServiceTest {
     @Test
+    void validiraUnosBezPozivaGeneratoraPdfa() {
+        ObrasciService service = new ObrasciService(podaci -> {
+            throw new AssertionError("Provjera unosa ne smije generisati PDF.");
+        });
+
+        service.validiraj(izjava());
+        assertThatThrownBy(() -> service.validiraj(null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("obrasci.unos.obavezan");
+    }
+
+    @Test
     void proslijediValidnuIzjavuGeneratoru() {
         byte[] ocekivaniPdf = {1, 2, 3};
         ObrasciService service = new ObrasciService(podaci -> {

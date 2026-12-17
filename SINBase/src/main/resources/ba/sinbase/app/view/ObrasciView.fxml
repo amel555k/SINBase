@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="stranica" fx:controller="ba.sinbase.app.view.ObrasciController"
+            fitToWidth="true" styleClass="page-container">
+    <content>
+        <VBox spacing="24" styleClass="obrasci-page">
+            <VBox fx:id="izbor" spacing="24">
+                <Label text="%obrasci.euros" styleClass="message-info" maxWidth="Infinity"/>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="obrasci-kartica">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <Label text="%obrasci.izjava.naslov" styleClass="title-h3" wrapText="true"/>
+                        <Label text="%obrasci.izjava.opis" styleClass="text-secondary" wrapText="true"/>
+                    </VBox>
+                    <Button text="%obrasci.popuni" styleClass="button-secondary" onAction="#otvoriIzjavu"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="obrasci-kartica">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <Label text="%obrasci.bonus.naslov" styleClass="title-h3" wrapText="true"/>
+                        <Label text="%obrasci.bonus.opis" styleClass="text-secondary" wrapText="true"/>
+                    </VBox>
+                    <Button text="%obrasci.popuni" styleClass="button-secondary" onAction="#otvoriBonus"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="obrasci-kartica">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <Label text="%obrasci.povrat.naslov" styleClass="title-h3" wrapText="true"/>
+                        <Label text="%obrasci.povrat.opis" styleClass="text-secondary" wrapText="true"/>
+                    </VBox>
+                    <Button text="%obrasci.popuni" styleClass="button-secondary" onAction="#otvoriPovrat"/>
+                </HBox>
+            </VBox>
+            <VBox fx:id="forma" spacing="24" visible="false" managed="false">
+                <Label fx:id="naslovForme" styleClass="title-h3" wrapText="true"/>
+                <HBox spacing="12">
+                    <Button text="%obrasci.nazad" styleClass="button-secondary" onAction="#nazad"/>
+                    <Button text="%obrasci.ocisti" styleClass="button-secondary" onAction="#ocisti"/>
+                    <Button text="%obrasci.provjeri" styleClass="button-primary" onAction="#provjeri"/>
+                </HBox>
+                <Label text="%obrasci.obaveznaPolja" styleClass="caption"/>
+                <Label fx:id="porukaValidacije" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+                <VBox fx:id="poljaIzjava" spacing="24" visible="false" managed="false">
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.osiguranik" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.334"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.imePrezime" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaImePrezime"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.jmbg" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaJmbg"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.adresa" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaAdresa"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.polisaVozilo" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.brojPolice" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaBrojPolice"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.polisaOd" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaOd" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.polisaDo" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaDo" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.drustvo" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaDrustvo"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.vrstaTip" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaVozilo"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.sasija" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaSasija"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.registarskiBroj" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaOznake"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="3" GridPane.rowIndex="2" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.licnaKarta" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="izjavaLicnaKarta"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+                <VBox fx:id="poljaBonus" spacing="24" visible="false" managed="false">
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.podnosilac" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.imePrezime" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusImePrezime"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.adresa" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusAdresa"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.idJmb" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusId"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.telefon" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusTelefon"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="3" GridPane.rowIndex="1" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.brojPolice" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusBrojPolice"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.vozilo" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.vrsta" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusVrsta"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.marka" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusMarka"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.tip" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusTip"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.sasija" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusSasija"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="3" GridPane.rowIndex="1" GridPane.columnSpan="3">
+                                <Label text="%obrasci.polje.oznake" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusOznake"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.potvrda" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.333"/>
+                                <ColumnConstraints percentWidth="33.334"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.drustvo" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusDrustvo"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.mjesto" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusMjesto"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                <Label text="%obrasci.polje.datumPodnosenja" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="bonusDatum" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+                <VBox fx:id="poljaPovrat" spacing="24" visible="false" managed="false">
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.osiguranikPodnosenje" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.ime" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratIme"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.prezime" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratPrezime"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.rodjenje" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratRodjenje" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.adresa" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratAdresa"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.telefon" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratTelefon"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.mjesto" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratMjesto"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="6">
+                                <Label text="%obrasci.polje.datumPodnosenja" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratDatum" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.polisaOdjava" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.brojPolice" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratBrojPolice"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.polisaOd" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratOd" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.polisaDo" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratDo" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.datumOdjave" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratOdjava" promptText="%obrasci.datum.format"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.marka" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratMarka"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="1" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.oznake" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratOznake"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="6">
+                                <Label text="%obrasci.polje.razlog" styleClass="body-strong" wrapText="true"/>
+                                <ComboBox fx:id="povratRazlog" maxWidth="Infinity"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox spacing="16" styleClass="obrasci-kartica">
+                        <Label text="%obrasci.sekcija.racunDokumenti" styleClass="title-h3"/>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.667"/>
+                                <ColumnConstraints percentWidth="16.665"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.racun" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratRacun"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.banka" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratBanka"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="4" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                                <Label text="%obrasci.polje.licnaKarta" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratLicnaKarta"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.columnSpan="6">
+                                <Label text="%obrasci.polje.radnik" styleClass="body-strong" wrapText="true"/>
+                                <TextField fx:id="povratRadnik"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>
