@@ -10,6 +10,7 @@ import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
+import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
 import ba.sinbase.context.SinBaseContext;
 import ba.sinbase.context.SinBaseContextException;
 import ba.sinbase.core.settings.Postavke;
@@ -90,8 +91,10 @@ public final class SinBaseApplication extends Application {
         ResourceBundle poruke = ResourceBundle.getBundle("ba.sinbase.app.messages_bs");
         FXMLLoader ucitavac;
         Navigacija navigacija;
+        RezervneKopijeViewModel rezervneKopije;
         if (galerijaJeOmogucena()) {
             navigacija = null;
+            rezervneKopije = null;
             galerijaViewModel = new GalerijaViewModel(
                     context.postavke(),
                     themeManager,
@@ -106,22 +109,33 @@ public final class SinBaseApplication extends Application {
                 throw new IllegalStateException();
             });
         } else {
+            rezervneKopije = new RezervneKopijeViewModel(
+                    context.rezervneKopije(), context.dnevnik()::evidentirajGresku);
             obavjestenjaViewModel = new ObavjestenjaViewModel(
                     context.obavjestenja(),
                     context.evidencija(),
                     context.postavke(),
                     Clock.systemDefaultZone(),
+                    rezervneKopije.zauzetoProperty()::get,
                     greska -> prikaziGresku(greska, stage));
             evidencijaViewModel = new EvidencijaViewModel(
                     context.evidencija(),
                     obavjestenjaViewModel,
                     poruke,
+                    rezervneKopije.zauzetoProperty()::get,
                     greska -> prikaziGresku(greska, stage));
             PostavkeViewModel postavkeViewModel = new PostavkeViewModel(
                     context.postavke(), postavke, greska -> prikaziGresku(greska, stage),
                     obavjestenjaViewModel::osvjezi);
-            navigacija = new Navigacija(
-                    poruke, obavjestenjaViewModel, evidencijaViewModel, postavkeViewModel, themeManager);
+            rezervneKopije.ishodProperty().addListener((prop, prethodni, ishod) -> {
+                if (ishod != null && ishod.bazaZamijenjena()) {
+                    postavkeViewModel.ponovoUcitaj();
+                    evidencijaViewModel.ponovoUcitaj();
+                    obavjestenjaViewModel.osvjezi();
+                }
+            });
+            navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
+                    postavkeViewModel, rezervneKopije, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
@@ -136,6 +150,9 @@ public final class SinBaseApplication extends Application {
 
         Scene scena = new Scene(ucitavac.load(), 1366, 768);
         themeManager.registruj(scena);
+        if (rezervneKopije != null) {
+            scena.getRoot().disableProperty().bind(rezervneKopije.zauzetoProperty());
+        }
         stage.setScene(scena);
         stage.setMinWidth(960);
         stage.setMinHeight(700);

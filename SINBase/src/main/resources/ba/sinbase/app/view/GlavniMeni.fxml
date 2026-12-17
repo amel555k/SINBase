@@ -14,10 +14,6 @@
       fx:controller="ba.sinbase.app.view.GlavniMeniController"
       spacing="24.0"
       styleClass="main-menu-page">
-    <VBox spacing="8.0">
-        <Label text="%meni.naslov" styleClass="title-h1"/>
-        <Label text="%meni.podnaslov" styleClass="text-secondary"/>
-    </VBox>
     <HBox spacing="24.0" VBox.vgrow="ALWAYS" styleClass="main-menu-columns">
         <VBox spacing="16.0" HBox.hgrow="ALWAYS" styleClass="module-section">
             <GridPane hgap="16.0" vgap="16.0" VBox.vgrow="ALWAYS"

@@ -10,6 +10,7 @@ import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
+import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Toggle;
@@ -30,6 +31,7 @@ public final class Navigacija {
     private final EvidencijaViewModel evidencijaViewModel;
     private final ThemeManager themeManager;
     private final PostavkeViewModel postavkeViewModel;
+    private final RezervneKopijeViewModel rezervneKopije;
     private final Map<Ekran, Parent> prikazi = new EnumMap<>(Ekran.class);
     private StackPane sadrzaj;
     private ToggleGroup grupaNavigacije;
@@ -41,6 +43,7 @@ public final class Navigacija {
             ObavjestenjaViewModel obavjestenjaViewModel,
             EvidencijaViewModel evidencijaViewModel,
             PostavkeViewModel postavkeViewModel,
+            RezervneKopijeViewModel rezervneKopije,
             ThemeManager themeManager) {
         this.poruke = Objects.requireNonNull(poruke, "poruke");
         this.obavjestenjaViewModel =
@@ -48,6 +51,7 @@ public final class Navigacija {
         this.evidencijaViewModel =
                 Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
         this.postavkeViewModel = Objects.requireNonNull(postavkeViewModel, "postavkeViewModel");
+        this.rezervneKopije = Objects.requireNonNull(rezervneKopije, "rezervneKopije");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
     }
 
@@ -61,7 +65,7 @@ public final class Navigacija {
                 case GLAVNI_MENI -> ucitajGlavniMeni();
                 case EVIDENCIJA -> ucitajEvidenciju();
                 case POSTAVKE -> ucitajPostavke();
-                default -> ucitajEkranModula(ekran);
+                case KALKULATOR, OBRASCI -> ucitajEkranModula();
             };
             prikazi.put(ekran, prikaz);
         }
@@ -103,7 +107,9 @@ public final class Navigacija {
     }
 
     public boolean dozvoliZatvaranje() {
-        return !postavkeViewModel.zauzetoProperty().get() && dozvoliIzlazakIzEvidencije();
+        return !rezervneKopije.zauzetoProperty().get()
+                && !postavkeViewModel.zauzetoProperty().get()
+                && dozvoliIzlazakIzEvidencije();
     }
 
     private boolean dozvoliIzlazakIzEvidencije() {
@@ -151,20 +157,21 @@ public final class Navigacija {
     private Parent ucitajPostavke() throws IOException {
         FXMLLoader ucitavac = new FXMLLoader(
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "PostavkeView.fxml"), poruke);
-        ucitavac.setControllerFactory(
-                tip -> new PostavkeController(postavkeViewModel, themeManager, poruke, obavijesti));
+        var aktivniUpiti = evidencijaViewModel.ucitavaProperty()
+                .or(evidencijaViewModel.cuvaProperty())
+                .or(obavjestenjaViewModel.ucitavaProperty())
+                .or(postavkeViewModel.zauzetoProperty());
+        ucitavac.setControllerFactory(tip ->
+                new PostavkeController(postavkeViewModel, rezervneKopije, aktivniUpiti, themeManager, poruke, obavijesti));
         return ucitavac.load();
     }
 
-    private Parent ucitajEkranModula(Ekran ekran) throws IOException {
+    private Parent ucitajEkranModula() throws IOException {
         FXMLLoader ucitavac = new FXMLLoader(
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "EkranModula.fxml"), poruke);
         ucitavac.setControllerFactory(tip -> {
             if (tip == EkranModulaController.class) {
-                return new EkranModulaController(
-                        this,
-                        poruke.getString(ekran.naslovPoruke),
-                        poruke.getString(ekran.opisPoruke));
+                return new EkranModulaController(this);
             }
             throw new IllegalStateException();
         });
@@ -172,18 +179,10 @@ public final class Navigacija {
     }
 
     public enum Ekran {
-        GLAVNI_MENI("", ""),
-        KALKULATOR("meni.kalkulator.naslov", "meni.kalkulator.privremeno"),
-        OBRASCI("meni.obrasci.naslov", "meni.obrasci.privremeno"),
-        EVIDENCIJA("meni.evidencija.naslov", "meni.evidencija.privremeno"),
-        POSTAVKE("meni.postavke.naslov", "");
-
-        private final String naslovPoruke;
-        private final String opisPoruke;
-
-        Ekran(String naslovPoruke, String opisPoruke) {
-            this.naslovPoruke = naslovPoruke;
-            this.opisPoruke = opisPoruke;
-        }
+        GLAVNI_MENI,
+        KALKULATOR,
+        OBRASCI,
+        EVIDENCIJA,
+        POSTAVKE
     }
 }

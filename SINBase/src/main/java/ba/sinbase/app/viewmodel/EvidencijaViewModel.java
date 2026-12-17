@@ -38,12 +38,14 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public final class EvidencijaViewModel implements AutoCloseable {
     private final EvidencijaStranakaService evidencijaService;
     private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final Consumer<Throwable> obradaGreske;
+    private final BooleanSupplier bazaSeKopira;
     private final Map<OsiguravajucaKuca, String> naziviKuca;
     private final Map<VrstaVozilaStranke, String> naziviVrstaVozila;
     private final ReadOnlyListWrapper<Stranka> stranke =
@@ -77,10 +79,12 @@ public final class EvidencijaViewModel implements AutoCloseable {
             EvidencijaStranakaService evidencijaService,
             ObavjestenjaViewModel obavjestenjaViewModel,
             ResourceBundle poruke,
+            BooleanSupplier bazaSeKopira,
             Consumer<Throwable> obradaGreske) {
         this.evidencijaService = Objects.requireNonNull(evidencijaService, "evidencijaService");
         this.obavjestenjaViewModel =
                 Objects.requireNonNull(obavjestenjaViewModel, "obavjestenjaViewModel");
+        this.bazaSeKopira = Objects.requireNonNull(bazaSeKopira, "bazaSeKopira");
         this.obradaGreske = Objects.requireNonNull(obradaGreske, "obradaGreske");
         slusacObavjestenja =
                 promjena -> postaviStatuse(this.obavjestenjaViewModel.obavjestenjaProperty().get());
@@ -265,6 +269,11 @@ public final class EvidencijaViewModel implements AutoCloseable {
         prikaziZapise();
     }
 
+    public void ponovoUcitaj() {
+        ucitano.set(false);
+        pokreniUcitavanje();
+    }
+
     public void ucitaj() {
         pokreniUcitavanje();
     }
@@ -322,7 +331,7 @@ public final class EvidencijaViewModel implements AutoCloseable {
     }
 
     private void pokreniUcitavanje() {
-        if (zatvoren) {
+        if (zatvoren || bazaSeKopira.getAsBoolean()) {
             return;
         }
         long zahtjev = ++redniBrojZahtjeva;

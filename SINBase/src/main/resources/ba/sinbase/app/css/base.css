@@ -624,16 +624,10 @@
 .notification-card.row-expiring,
 .notification-card.row-expiring-today {
     -fx-background-color: -sb-color-row-expiring-bg;
-    -fx-border-color: -sb-color-row-expiring-bg -sb-color-row-expiring-bg
-        -sb-color-row-expiring-bg -sb-color-row-expiring-bar;
-    -fx-border-width: 0 0 0 4px;
 }
 
 .notification-card.row-expired {
     -fx-background-color: -sb-color-row-expired-bg;
-    -fx-border-color: -sb-color-row-expired-bg -sb-color-row-expired-bg
-        -sb-color-row-expired-bg -sb-color-row-expired-bar;
-    -fx-border-width: 0 0 0 4px;
 }
 
 .notification-phone-action {
@@ -766,7 +760,7 @@
     -fx-padding: 14px 18px;
     -fx-background-color: -sb-color-accent-soft;
     -fx-border-color: -sb-color-accent-default;
-    -fx-border-width: 1px 1px 1px 4px;
+    -fx-border-width: 1px;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
     -fx-text-fill: -sb-color-text-primary;

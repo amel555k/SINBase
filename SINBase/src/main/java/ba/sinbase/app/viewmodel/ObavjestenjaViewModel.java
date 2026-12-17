@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public final class ObavjestenjaViewModel implements AutoCloseable {
@@ -47,6 +48,7 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
     private final PostavkeService postavkeService;
     private final Clock clock;
     private final Consumer<Throwable> obradaGreske;
+    private final BooleanSupplier bazaSeKopira;
     private final ReadOnlyListWrapper<StavkaObavjestenja> obavjestenja =
             new ReadOnlyListWrapper<>(FXCollections.observableArrayList());
     private final ReadOnlyBooleanWrapper ucitava = new ReadOnlyBooleanWrapper(false);
@@ -69,6 +71,7 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
             EvidencijaStranakaService evidencijaService,
             PostavkeService postavkeService,
             Clock clock,
+            BooleanSupplier bazaSeKopira,
             Consumer<Throwable> obradaGreske) {
         this.obavjestenjaService =
                 Objects.requireNonNull(obavjestenjaService, "obavjestenjaService");
@@ -76,6 +79,7 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
                 Objects.requireNonNull(evidencijaService, "evidencijaService");
         this.postavkeService = Objects.requireNonNull(postavkeService, "postavkeService");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.bazaSeKopira = Objects.requireNonNull(bazaSeKopira, "bazaSeKopira");
         this.obradaGreske = Objects.requireNonNull(obradaGreske, "obradaGreske");
     }
 
@@ -112,7 +116,7 @@ public final class ObavjestenjaViewModel implements AutoCloseable {
     }
 
     public void osvjezi() {
-        if (zatvoren.get()) {
+        if (zatvoren.get() || bazaSeKopira.getAsBoolean()) {
             return;
         }
         if (ucitava.get()) {
