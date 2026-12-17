@@ -250,7 +250,6 @@ public final class EvidencijaController {
                 "evidencija.odbacivanje.naslov", "evidencija.odbacivanje.opis", "evidencija.odbaci", null)) {
             tabela.getSelectionModel().clearSelection();
             viewModel.odbaciPromjene();
-            obavijesti.informacija(poruke.getString("obavijest.izmjeneOdbacene"));
         }
     }
 

@@ -4,6 +4,8 @@ import ba.sinbase.app.pomocne.DijalogPotvrde;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel.RedNaknade;
+import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
+import ba.sinbase.app.viewmodel.RezervneKopijeViewModel.Ishod;
 import ba.sinbase.core.settings.RezimPrikaza;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.collections.ListChangeListener;
@@ -16,35 +18,52 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.util.List;
 import java.util.ResourceBundle;
 
 public final class PostavkeController {
     private static final PseudoClass NEISPRAVNO = PseudoClass.getPseudoClass("invalid");
 
     private final PostavkeViewModel viewModel;
+    private final RezervneKopijeViewModel rezervneKopije;
+    private final ObservableBooleanValue aktivniUpiti;
     private final ThemeManager tema;
     private final ResourceBundle poruke;
     private final Obavijesti obavijesti;
 
+    @FXML private HBox akcijePostavki;
     @FXML private Button odustani;
     @FXML private Button sacuvaj;
     @FXML private Button ponovoUcitaj;
+    @FXML private Button vratiSve;
     @FXML private Label djelimicno;
     @FXML private Label ucitavanje;
-    @FXML private GridPane sadrzaj;
+    @FXML private VBox sadrzaj;
+    @FXML private VBox naknadeKartica;
+    @FXML private VBox izgledKartica;
+    @FXML private VBox istekKartica;
     @FXML private GridPane tabelaNaknada;
     @FXML private Label oznakaPraga;
+    @FXML private Label rezultatKopije;
+    @FXML private Label obradaKopije;
     @FXML private TextField prag;
     @FXML private Label greskaPraga;
     @FXML private RadioButton dnevni;
     @FXML private RadioButton nocni;
     @FXML private ToggleGroup rezimi;
 
-    public PostavkeController(PostavkeViewModel viewModel, ThemeManager tema,
+    public PostavkeController(PostavkeViewModel viewModel, RezervneKopijeViewModel rezervneKopije,
+                              ObservableBooleanValue aktivniUpiti, ThemeManager tema,
                               ResourceBundle poruke, Obavijesti obavijesti) {
         this.viewModel = viewModel;
+        this.rezervneKopije = rezervneKopije;
+        this.aktivniUpiti = aktivniUpiti;
         this.tema = tema;
         this.poruke = poruke;
         this.obavijesti = obavijesti;
@@ -55,22 +74,18 @@ public final class PostavkeController {
         prag.textProperty().bindBidirectional(viewModel.pragProperty());
         oznakaPraga.setLabelFor(prag);
         poveziValidaciju(prag, greskaPraga, viewModel.neispravanPragProperty(), "postavke.prag.greska");
-        dnevni.setUserData(RezimPrikaza.DNEVNI);
-        nocni.setUserData(RezimPrikaza.NOCNI);
-        rezimi.selectedToggleProperty().addListener((prop, prije, odabrani) -> {
-            if (odabrani != null) {
-                viewModel.rezimProperty().set((RezimPrikaza) odabrani.getUserData());
-            }
-        });
         rezimi.selectToggle(viewModel.rezimProperty().get() == RezimPrikaza.DNEVNI ? dnevni : nocni);
         viewModel.rezimProperty().addListener((prop, prije, rezim) ->
                 rezimi.selectToggle(rezim == RezimPrikaza.DNEVNI ? dnevni : nocni));
 
-        sadrzaj.disableProperty().bind(viewModel.zauzetoProperty());
+        for (Node kartica : List.of(naknadeKartica, izgledKartica, istekKartica)) {
+            kartica.disableProperty().bind(viewModel.zauzetoProperty());
+            veziVidljivost(kartica, viewModel.ucitanoProperty());
+        }
+        veziVidljivost(akcijePostavki, viewModel.ucitanoProperty().and(viewModel.izmijenjenoProperty()));
         var akcijeOnemogucene = viewModel.zauzetoProperty().or(viewModel.izmijenjenoProperty().not());
         odustani.disableProperty().bind(akcijeOnemogucene);
         sacuvaj.disableProperty().bind(akcijeOnemogucene);
-        veziVidljivost(sadrzaj, viewModel.ucitanoProperty());
         viewModel.sacuvanoProperty().addListener((prop, prije, sacuvano) -> {
             if (sacuvano) {
                 obavijesti.uspjeh(poruke.getString("postavke.sacuvano"));
@@ -81,6 +96,14 @@ public final class PostavkeController {
         veziVidljivost(ponovoUcitaj, viewModel.zauzetoProperty().not().and(viewModel.ucitanoProperty().not()));
         viewModel.naknadeProperty().addListener(
                 (ListChangeListener<RedNaknade>) promjena -> prikaziNaknade());
+        veziVidljivost(obradaKopije, rezervneKopije.zauzetoProperty());
+        veziVidljivost(rezultatKopije, rezultatKopije.textProperty().isNotEmpty());
+        rezervneKopije.ishodProperty().addListener((prop, prije, ishod) -> prikaziIshodKopije(ishod));
+    }
+
+    @FXML
+    private void promijeniRezim() {
+        viewModel.promijeniRezim(dnevni.isSelected() ? RezimPrikaza.DNEVNI : RezimPrikaza.NOCNI);
     }
 
     @FXML
@@ -96,7 +119,6 @@ public final class PostavkeController {
     @FXML
     private void odustani() {
         viewModel.odustani();
-        obavijesti.informacija(poruke.getString("obavijest.izmjeneOdbacene"));
     }
 
     @FXML
@@ -107,6 +129,58 @@ public final class PostavkeController {
             viewModel.vratiSveNaZadano();
             obavijesti.informacija(poruke.getString("postavke.naknade.vracene"));
         }
+    }
+
+    @FXML
+    private void izveziBazu() {
+        FileChooser odabir = odabirKopije("backup.izvezi");
+        odabir.setInitialFileName("sinbase-rezervna-kopija.db");
+        File datoteka = odabir.showSaveDialog(sadrzaj.getScene().getWindow());
+        if (datoteka != null && (!Files.exists(datoteka.toPath()) || DijalogPotvrde.prikazi(
+                sadrzaj.getScene().getWindow(), tema, poruke,
+                "backup.prepisi.naslov", "backup.prepisi.opis", "backup.prepisi.potvrdi", datoteka.getName()))) {
+            rezervneKopije.izvezi(datoteka.toPath());
+        }
+    }
+
+    @FXML
+    private void uveziBazu() {
+        File datoteka = odabirKopije("backup.uvezi").showOpenDialog(sadrzaj.getScene().getWindow());
+        if (datoteka != null && DijalogPotvrde.prikazi(
+                sadrzaj.getScene().getWindow(), tema, poruke,
+                "backup.uvoz.naslov", "backup.uvoz.opis", "backup.uvezi", datoteka.getName())) {
+            rezervneKopije.uvezi(datoteka.toPath(), aktivniUpiti);
+        }
+    }
+
+    private FileChooser odabirKopije(String naslov) {
+        FileChooser odabir = new FileChooser();
+        odabir.setTitle(poruke.getString(naslov));
+        odabir.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter(poruke.getString("backup.datotekeBaze"), "*.db", "*.sqlite", "*.sqlite3"),
+                new FileChooser.ExtensionFilter(poruke.getString("backup.sveDatoteke"), "*"));
+        return odabir;
+    }
+
+    private void prikaziIshodKopije(Ishod ishod) {
+        rezultatKopije.getStyleClass().removeAll("message-error", "message-warning");
+        rezultatKopije.setText("");
+        if (ishod == null) {
+            return;
+        }
+        switch (ishod) {
+            case IZVEZENO -> obavijesti.uspjeh(poruke.getString("backup.izvoz.uspio"));
+            case UVEZENO -> obavijesti.uspjeh(poruke.getString("backup.uvoz.uspio"));
+            case INTEGRITET_NEPOTVRDJEN ->
+                    prikaziRezultatKopije("backup.uvoz.integritetNepotvrdjen", "message-warning");
+            case UVOZ_NEUSPJESAN -> prikaziRezultatKopije("backup.uvoz.greska", "message-error");
+            case IZVOZ_NEUSPJESAN -> prikaziRezultatKopije("backup.izvoz.greska", "message-error");
+        }
+    }
+
+    private void prikaziRezultatKopije(String poruka, String stil) {
+        rezultatKopije.setText(poruke.getString(poruka));
+        rezultatKopije.getStyleClass().add(stil);
     }
 
     private void prikaziNaknade() {
@@ -131,6 +205,7 @@ public final class PostavkeController {
             zadaniIznos.getStyleClass().add("text-secondary");
             Button vrati = new Button(poruke.getString("postavke.naknade.vrati"));
             vrati.getStyleClass().add("button-secondary");
+            vrati.setMaxWidth(Double.MAX_VALUE);
             vrati.setOnAction(dogadaj -> {
                 if (DijalogPotvrde.prikazi(sadrzaj.getScene().getWindow(), tema, poruke,
                         "postavke.naknade.vrati.naslov", "postavke.naknade.vrati.opis",
@@ -142,6 +217,7 @@ public final class PostavkeController {
             VBox unos = new VBox(4, iznos, greska);
             tabelaNaknada.addRow(indeks++, naziv, unos, zadaniIznos, vrati);
         }
+        tabelaNaknada.add(vratiSve, 3, indeks);
     }
 
     private void dodajZaglavlje(String kljuc, int kolona) {

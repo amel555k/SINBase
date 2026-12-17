@@ -18,13 +18,8 @@
     <content>
         <VBox spacing="24.0" styleClass="evidencija-page">
             <VBox spacing="8.0">
-                <Label text="%evidencija.naslov" styleClass="title-h1"/>
-                <Label text="%evidencija.podnaslov" styleClass="text-secondary"/>
-            </VBox>
-            <VBox spacing="8.0">
                 <Label text="%evidencija.pretraga.naslov" styleClass="body-strong"/>
                 <TextField fx:id="pretraga" promptText="%evidencija.pretraga.prompt"/>
-                <Label text="%evidencija.pretraga.opis" styleClass="caption"/>
             </VBox>
             <HBox spacing="8.0" styleClass="evidencija-actions">
                 <Button fx:id="dodajDugme" text="%evidencija.dodaj" styleClass="button-secondary"

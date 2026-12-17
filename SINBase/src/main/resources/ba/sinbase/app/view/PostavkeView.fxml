@@ -20,11 +20,7 @@
     </fx:define>
     <content>
         <VBox spacing="24" styleClass="postavke-page">
-            <VBox spacing="8">
-                <Label text="%meni.postavke.naslov" styleClass="title-h1"/>
-                <Label text="%meni.postavke.opis" styleClass="text-secondary"/>
-            </VBox>
-            <HBox alignment="CENTER_RIGHT" spacing="12">
+            <HBox fx:id="akcijePostavki" alignment="CENTER_RIGHT" spacing="12" visible="false" managed="false">
                 <Button fx:id="odustani" text="%postavke.odustani"
                         onAction="#odustani" styleClass="button-secondary"/>
                 <Button fx:id="sacuvaj" text="%postavke.sacuvaj"
@@ -35,12 +31,12 @@
             <Label fx:id="ucitavanje" text="%postavke.ucitavanje" styleClass="text-secondary"/>
             <Button fx:id="ponovoUcitaj" text="%postavke.ponovoUcitaj"
                     onAction="#ucitaj" styleClass="button-secondary" visible="false" managed="false"/>
-            <GridPane fx:id="sadrzaj" hgap="24" visible="false" managed="false">
+            <GridPane hgap="24">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="65"/>
                     <ColumnConstraints percentWidth="35"/>
                 </columnConstraints>
-                <VBox spacing="16" styleClass="postavke-kartica" GridPane.valignment="TOP">
+                <VBox fx:id="naknadeKartica" spacing="16" styleClass="postavke-kartica" GridPane.valignment="TOP">
                     <Label text="%postavke.naknade.naslov" styleClass="title-h3"/>
                     <GridPane fx:id="tabelaNaknada" hgap="12" vgap="10" styleClass="postavke-naknade">
                         <columnConstraints>
@@ -49,25 +45,36 @@
                             <ColumnConstraints minWidth="75" prefWidth="95"/>
                             <ColumnConstraints/>
                         </columnConstraints>
+                        <fx:define>
+                            <Button fx:id="vratiSve" text="%postavke.naknade.vratiSve"
+                                    onAction="#vratiSve" styleClass="button-secondary" maxWidth="Infinity"/>
+                        </fx:define>
                     </GridPane>
-                    <Button fx:id="vratiSve" text="%postavke.naknade.vratiSve"
-                            onAction="#vratiSve" styleClass="button-secondary"/>
                 </VBox>
-                <VBox spacing="24" GridPane.columnIndex="1">
-                    <VBox spacing="12" styleClass="postavke-kartica">
+                <VBox fx:id="sadrzaj" spacing="24" GridPane.columnIndex="1">
+                    <VBox fx:id="izgledKartica" spacing="12" styleClass="postavke-kartica">
                         <Label text="%postavke.izgled.naslov" styleClass="title-h3"/>
                         <RadioButton fx:id="dnevni" text="%postavke.rezim.dnevni" toggleGroup="$rezimi"
-                                     styleClass="postavke-rezim" maxWidth="Infinity"/>
+                                     styleClass="postavke-rezim" maxWidth="Infinity" onAction="#promijeniRezim"/>
                         <RadioButton fx:id="nocni" text="%postavke.rezim.nocni" toggleGroup="$rezimi"
-                                     styleClass="postavke-rezim" maxWidth="Infinity"/>
-                        <Label text="%postavke.rezim.opis" styleClass="caption" wrapText="true"/>
+                                     styleClass="postavke-rezim" maxWidth="Infinity" onAction="#promijeniRezim"/>
                     </VBox>
-                    <VBox spacing="10" styleClass="postavke-kartica">
+                    <VBox fx:id="istekKartica" spacing="10" styleClass="postavke-kartica">
                         <Label text="%postavke.istek.naslov" styleClass="title-h3"/>
                         <Label text="%postavke.prag.naziv" fx:id="oznakaPraga" styleClass="body-strong"/>
                         <TextField fx:id="prag"/>
                         <Label fx:id="greskaPraga" styleClass="validation-message" wrapText="true"
                                visible="false" managed="false"/>
+                    </VBox>
+                    <VBox spacing="12" styleClass="postavke-kartica">
+                        <Label text="%backup.naslov" styleClass="title-h3"/>
+                        <Label text="%backup.opis" styleClass="caption" wrapText="true"/>
+                        <Button text="%backup.izvezi" onAction="#izveziBazu"
+                                styleClass="button-secondary" maxWidth="Infinity"/>
+                        <Button text="%backup.uvezi" onAction="#uveziBazu"
+                                styleClass="button-secondary" maxWidth="Infinity"/>
+                        <Label fx:id="obradaKopije" text="%backup.obrada" wrapText="true"/>
+                        <Label fx:id="rezultatKopije" wrapText="true" maxWidth="Infinity"/>
                     </VBox>
                 </VBox>
             </GridPane>

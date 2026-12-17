@@ -6,13 +6,13 @@ import ba.sinbase.core.settings.Postavke;
 import ba.sinbase.core.settings.PostavkeService;
 import ba.sinbase.core.settings.RezimPrikaza;
 import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyListProperty;
 import javafx.beans.property.ReadOnlyListWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -30,7 +30,7 @@ public final class PostavkeViewModel {
     private final Consumer<Throwable> prijaviGresku;
     private final Runnable osvjeziObavjestenja;
     private final StringProperty prag = new SimpleStringProperty("");
-    private final ObjectProperty<RezimPrikaza> rezim = new SimpleObjectProperty<>();
+    private final ReadOnlyObjectWrapper<RezimPrikaza> rezim = new ReadOnlyObjectWrapper<>();
     private final ReadOnlyListWrapper<RedNaknade> naknade =
             new ReadOnlyListWrapper<>(FXCollections.observableArrayList());
     private final ReadOnlyBooleanWrapper zauzeto = new ReadOnlyBooleanWrapper(false);
@@ -54,7 +54,6 @@ public final class PostavkeViewModel {
             neispravanPrag.set(false);
             promijenjenUnos();
         });
-        rezim.addListener((prop, prije, poslije) -> promijenjenUnos());
         zauzeto.addListener((prop, prije, radi) -> {
             if (!radi && ucitavanjeZatrazeno) {
                 ucitavanjeZatrazeno = false;
@@ -67,8 +66,8 @@ public final class PostavkeViewModel {
         return prag;
     }
 
-    public ObjectProperty<RezimPrikaza> rezimProperty() {
-        return rezim;
+    public ReadOnlyObjectProperty<RezimPrikaza> rezimProperty() {
+        return rezim.getReadOnlyProperty();
     }
 
     public ReadOnlyListProperty<RedNaknade> naknadeProperty() {
@@ -99,6 +98,11 @@ public final class PostavkeViewModel {
         return neispravanPrag;
     }
 
+    public void ponovoUcitaj() {
+        ucitano.set(false);
+        ucitaj();
+    }
+
     public void ucitaj() {
         if (ucitano.get()) {
             return;
@@ -125,12 +129,14 @@ public final class PostavkeViewModel {
     }
 
     public void promijeniRezim() {
-        if (zauzeto.get()) {
+        promijeniRezim(rezim.get() == RezimPrikaza.DNEVNI ? RezimPrikaza.NOCNI : RezimPrikaza.DNEVNI);
+    }
+
+    public void promijeniRezim(RezimPrikaza noviRezim) {
+        RezimPrikaza prethodniRezim = rezim.get();
+        if (zauzeto.get() || noviRezim == prethodniRezim) {
             return;
         }
-        RezimPrikaza prethodniRezim = rezim.get();
-        RezimPrikaza noviRezim = prethodniRezim == RezimPrikaza.DNEVNI
-                ? RezimPrikaza.NOCNI : RezimPrikaza.DNEVNI;
         rezim.set(noviRezim);
         Task<Postavke> zadatak = new Task<>() {
             @Override
@@ -148,9 +154,9 @@ public final class PostavkeViewModel {
                 if (prag.get().equals(Integer.toString(prethodniPrag))) {
                     prag.set(Integer.toString(snimljenePostavke.pragUpozorenjaDana()));
                 }
+                promijenjenUnos();
                 osvjeziObavjestenja.run();
             }
-            promijenjenUnos();
             zauzeto.set(false);
         });
         pokreni(zadatak, greska -> {
@@ -179,7 +185,7 @@ public final class PostavkeViewModel {
         }
 
         Postavke prethodne = snimljenePostavke;
-        Postavke nove = new Postavke(noviPrag.getAsInt(), rezim.get());
+        Postavke nove = new Postavke(noviPrag.getAsInt(), prethodne.rezimPrikaza());
         Task<RezultatCuvanja> zadatak = new Task<>() {
             @Override
             protected RezultatCuvanja call() {
@@ -245,7 +251,6 @@ public final class PostavkeViewModel {
         sacuvano.set(false);
         djelimicno.set(false);
         izmijenjeno.set(!prag.get().equals(Integer.toString(snimljenePostavke.pragUpozorenjaDana()))
-                || rezim.get() != snimljenePostavke.rezimPrikaza()
                 || naknade.stream().anyMatch(RedNaknade::izmijenjen));
     }
 
