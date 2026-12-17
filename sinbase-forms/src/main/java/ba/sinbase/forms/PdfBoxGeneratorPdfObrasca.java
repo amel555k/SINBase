@@ -25,6 +25,7 @@ import java.util.Objects;
 
 public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
     private static final float VELICINA_FONTA = 8.5f;
+    private static final float VELICINA_FONTA_DATUMA = 9.5f;
     private static final float NAJMANJI_FONT_POLJA = 6f;
     private static final float MARGINA = 42f;
     private static final DateTimeFormatter FORMAT_DATUMA = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
@@ -95,10 +96,11 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
     private void popuniPovrat(
             PDPageContentStream stream, PDPage page, PDType0Font font, PodaciZahtjevaPovratPremije data)
             throws IOException {
-        upisiNaLiniju(stream, page, font, 58, 298, 69, false,
+        upisiNaLiniju(stream, page, font, 58, 298, 69, Poravnanje.CENTAR, VELICINA_FONTA,
                 data.ime() + " " + data.prezime() + ", " + format(data.datumRodjenja()));
-        upisiMjestoIDatum(stream, page, font, data.mjesto() + ", " + format(data.datumPodnosenja()));
-        upisiNaLiniju(stream, page, font, 58, 270, 113.5f, true,
+        upisiNaLiniju(stream, page, font, 420, 512, 113.8f, Poravnanje.CENTAR, VELICINA_FONTA_DATUMA,
+                format(data.datumPodnosenja()));
+        upisiNaLiniju(stream, page, font, 58, 298, 113.5f, Poravnanje.CENTAR, VELICINA_FONTA,
                 data.adresa() + ", " + data.telefon());
         upisi(stream, page, font, 278, 243, data.brojPolice());
         upisi(stream, page, font, 466, 243, format(data.polisaOd()));
@@ -114,20 +116,6 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
         upisi(stream, page, font, 226, 711, data.imeRadnika());
     }
 
-    private void upisiMjestoIDatum(
-            PDPageContentStream stream, PDPage page, PDType0Font font, String tekst) throws IOException {
-        float pocetak = 430;
-        if (font.getStringWidth(tekst) / 1000f * NAJMANJI_FONT_POLJA > 82) {
-            pocetak = 421;
-            float linija = page.getMediaBox().getHeight() - 115.5f;
-            stream.setLineWidth(0.5f);
-            stream.moveTo(420, linija);
-            stream.lineTo(430, linija);
-            stream.stroke();
-        }
-        upisiNaLiniju(stream, page, font, pocetak, 512, 113.5f, false, tekst);
-    }
-
     private void upisi(
             PDPageContentStream stream, PDPage page, PDType0Font font,
             float x, float vrh, String tekst) throws IOException {
@@ -140,15 +128,25 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
 
     private void upisiNaLiniju(
             PDPageContentStream stream, PDPage page, PDType0Font font,
-            float lijevo, float desno, float osnovica, boolean poravnajDesno, String tekst)
+            float lijevo, float desno, float osnovica, Poravnanje poravnanje,
+            float najveciFont, String tekst)
             throws IOException {
         float sirinaPoTacki = font.getStringWidth(tekst) / 1000f;
-        float velicina = Math.min(VELICINA_FONTA, (desno - lijevo) / sirinaPoTacki);
+        float velicina = Math.min(najveciFont, (desno - lijevo) / sirinaPoTacki);
         if (velicina < NAJMANJI_FONT_POLJA) {
             throw new PoslovnaGreska("obrasci.pdf.polje_predugacko");
         }
-        float x = poravnajDesno ? desno - sirinaPoTacki * velicina : lijevo;
+        float sirinaTeksta = sirinaPoTacki * velicina;
+        float x = switch (poravnanje) {
+            case LIJEVO -> lijevo;
+            case CENTAR -> lijevo + (desno - lijevo - sirinaTeksta) / 2f;
+            case DESNO -> desno - sirinaTeksta;
+        };
         upisiTekst(stream, page, font, x, osnovica, velicina, tekst);
+    }
+
+    private enum Poravnanje {
+        LIJEVO, CENTAR, DESNO
     }
 
     private void upisiTekst(
