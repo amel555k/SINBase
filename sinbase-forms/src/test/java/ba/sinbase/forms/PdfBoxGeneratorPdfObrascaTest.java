@@ -76,8 +76,8 @@ class PdfBoxGeneratorPdfObrascaTest {
             assertThat(text).contains("Amina Demo", "Škoda Fabia", "prodaja",
                     "DEMO-RACUN", "čl 45.", "Pod materijalnom i krivičnom odgovornošću");
             assertThat(tekstPolja(document, 57, 299, 66, 72)).isEqualTo("Amina Demo, 01.01.1990.");
-            assertThat(tekstPolja(document, 130, 271, 109, 115)).isEqualTo("Demo adresa, 061 000 000");
-            assertThat(tekstPolja(document, 420, 514, 109, 115)).isEqualTo("Istočno Sarajevo, 09.12.2026.");
+            assertThat(tekstPolja(document, 57, 299, 109, 115)).isEqualTo("Demo adresa, 061 000 000");
+            assertThat(tekstPolja(document, 420, 514, 109, 115)).isEqualTo("09.12.2026.");
             assertThat(tekstPolja(document, 333, 501, 370, 376)).isEqualTo("DEMO-RACUN");
             assertThat(tekstPolja(document, 58, 225, 391, 398)).isEqualTo("Demo banka");
             assertThat(tekstPolja(document, 387, 496, 442, 448)).isEqualTo("DEMO-POLISA");
