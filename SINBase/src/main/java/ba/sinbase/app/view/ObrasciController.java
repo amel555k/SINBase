@@ -1,5 +1,7 @@
 package ba.sinbase.app.view;
 
+import ba.sinbase.app.pomocne.DijalogPotvrde;
+import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.ObrasciViewModel;
 import ba.sinbase.core.forms.PodaciIzjaveGubitakPolice;
 import ba.sinbase.core.forms.PodaciObrasca;
@@ -16,8 +18,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.util.StringConverter;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -27,6 +33,8 @@ public final class ObrasciController {
     private static final PseudoClass NEISPRAVNO = PseudoClass.getPseudoClass("invalid");
     private final ObrasciViewModel viewModel;
     private final ResourceBundle poruke;
+    private final ThemeManager tema;
+    private final Obavijesti obavijesti;
     private TipObrasca odabrani;
     private VBox aktivnaPolja;
 
@@ -38,16 +46,23 @@ public final class ObrasciController {
     @FXML private VBox poljaPovrat;
     @FXML private Label naslovForme;
     @FXML private Label porukaValidacije;
+    @FXML private VBox pregledPdfa;
+    @FXML private Label naslovPdfa;
+    @FXML private Label porukaPdfa;
     @FXML private ComboBox<RazlogOdjave> povratRazlog;
 
-    public ObrasciController(ObrasciViewModel viewModel, ResourceBundle poruke) {
+    public ObrasciController(ObrasciViewModel viewModel, ResourceBundle poruke,
+                             ThemeManager tema, Obavijesti obavijesti) {
         this.viewModel = viewModel;
         this.poruke = poruke;
+        this.tema = tema;
+        this.obavijesti = obavijesti;
     }
 
     @FXML
     private void initialize() {
-        forma.disableProperty().bind(viewModel.provjeravaProperty());
+        forma.disableProperty().bind(viewModel.zauzetoProperty());
+        pregledPdfa.disableProperty().bind(viewModel.zauzetoProperty());
         povratRazlog.setItems(FXCollections.observableArrayList(RazlogOdjave.values()));
         povratRazlog.setPromptText(poruke.getString("obrasci.razlog.odaberite"));
         povratRazlog.setConverter(new StringConverter<>() {
@@ -114,7 +129,7 @@ public final class ObrasciController {
     }
 
     @FXML
-    private void provjeri() {
+    private void generisiPdf() {
         sakrijValidaciju();
         if (odabrani == TipObrasca.IZJAVA_GUBITAK_POLICE
                 && !ObrasciViewModel.jmbgImaIspravanFormat(tekst("izjavaJmbg"))) {
@@ -122,12 +137,69 @@ public final class ObrasciController {
             return;
         }
         try {
-            viewModel.provjeri(sastaviPodatke(),
-                    () -> prikaziValidaciju(poruke.getString("obrasci.ispravanUnos"), true),
-                    poruka -> prikaziValidaciju(poruka, false));
+            viewModel.generisi(sastaviPodatke(), this::prikaziPdf, this::prikaziValidaciju);
         } catch (NeispravanDatum greska) {
             oznaciNeispravanUnos(greska.polje, "obrasci.greska.datum");
         }
+    }
+
+    @FXML
+    private void nazadNaFormu() {
+        viewModel.odbaciPdf();
+        vidljivo(pregledPdfa, false);
+        vidljivo(forma, true);
+        stranica.setVvalue(0);
+    }
+
+    @FXML
+    private void sacuvajPdf() {
+        FileChooser odabir = new FileChooser();
+        odabir.setTitle(poruke.getString("obrasci.pdf.sacuvaj"));
+        odabir.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                poruke.getString("obrasci.pdf.datoteke"), "*.pdf"));
+        String naziv = poruke.getString("obrasci.pdf.naziv." + odabrani.name());
+        odabir.setInitialFileName(ObrasciViewModel.predlozeniNazivPdfa(naziv, LocalDate.now()));
+        File datoteka = odabir.showSaveDialog(stranica.getScene().getWindow());
+        if (datoteka == null) {
+            return;
+        }
+        Path putanja = ObrasciViewModel.putanjaPdfa(datoteka.toPath());
+        boolean postoji = Files.exists(putanja);
+        if (postoji && !DijalogPotvrde.prikazi(stranica.getScene().getWindow(), tema, poruke,
+                "backup.prepisi.naslov", "obrasci.pdf.prepisi", "backup.prepisi.potvrdi",
+                putanja.getFileName().toString())) {
+            return;
+        }
+        izvrsiPdfRadnju(() -> viewModel.sacuvaj(putanja, postoji,
+                () -> obavijesti.uspjeh(poruke.getString("obrasci.pdf.sacuvan")),
+                () -> prikaziGreskuPdfa("obrasci.pdf.greskaCuvanja")));
+    }
+
+    @FXML
+    private void otvoriPdf() {
+        izvrsiPdfRadnju(() -> viewModel.otvori(
+                () -> obavijesti.uspjeh(poruke.getString("obrasci.pdf.otvoren")),
+                () -> prikaziGreskuPdfa("obrasci.pdf.greskaOtvaranja")));
+    }
+
+    private void izvrsiPdfRadnju(Runnable radnja) {
+        vidljivo(porukaPdfa, false);
+        radnja.run();
+    }
+
+    private void prikaziPdf() {
+        naslovPdfa.setText(naslovForme.getText());
+        vidljivo(forma, false);
+        vidljivo(porukaPdfa, false);
+        vidljivo(pregledPdfa, true);
+        stranica.setVvalue(0);
+        obavijesti.uspjeh(poruke.getString("obrasci.pdf.generisan"));
+        otvoriPdf();
+    }
+
+    private void prikaziGreskuPdfa(String kljuc) {
+        porukaPdfa.setText(poruke.getString(kljuc));
+        vidljivo(porukaPdfa, true);
     }
 
     private PodaciObrasca sastaviPodatke() {
@@ -182,12 +254,10 @@ public final class ObrasciController {
 
     private void oznaciNeispravanUnos(TextField polje, String kljuc) {
         polje.pseudoClassStateChanged(NEISPRAVNO, true);
-        prikaziValidaciju(poruke.getString(kljuc), false);
+        prikaziValidaciju(poruke.getString(kljuc));
     }
 
-    private void prikaziValidaciju(String tekst, boolean ispravno) {
-        porukaValidacije.getStyleClass().removeAll("message-error", "message-success");
-        porukaValidacije.getStyleClass().add(ispravno ? "message-success" : "message-error");
+    private void prikaziValidaciju(String tekst) {
         porukaValidacije.setText(tekst);
         vidljivo(porukaValidacije, true);
     }
