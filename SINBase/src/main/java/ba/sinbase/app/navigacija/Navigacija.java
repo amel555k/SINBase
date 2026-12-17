@@ -115,6 +115,7 @@ public final class Navigacija {
     public boolean dozvoliZatvaranje() {
         return !rezervneKopije.zauzetoProperty().get()
                 && !postavkeViewModel.zauzetoProperty().get()
+                && !obrasciViewModel.zauzetoProperty().get()
                 && dozvoliIzlazakIzEvidencije();
     }
 
@@ -175,7 +176,7 @@ public final class Navigacija {
     private Parent ucitajObrasce() throws IOException {
         FXMLLoader ucitavac = new FXMLLoader(
                 Navigacija.class.getResource(PUTANJA_POGLEDA + "ObrasciView.fxml"), poruke);
-        ucitavac.setControllerFactory(tip -> new ObrasciController(obrasciViewModel, poruke));
+        ucitavac.setControllerFactory(tip -> new ObrasciController(obrasciViewModel, poruke, themeManager, obavijesti));
         return ucitavac.load();
     }
 

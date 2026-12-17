@@ -44,10 +44,10 @@
                 <HBox spacing="12">
                     <Button text="%obrasci.nazad" styleClass="button-secondary" onAction="#nazad"/>
                     <Button text="%obrasci.ocisti" styleClass="button-secondary" onAction="#ocisti"/>
-                    <Button text="%obrasci.provjeri" styleClass="button-primary" onAction="#provjeri"/>
+                    <Button text="%obrasci.pdf.generisi" styleClass="button-primary" onAction="#generisiPdf"/>
                 </HBox>
                 <Label text="%obrasci.obaveznaPolja" styleClass="caption"/>
-                <Label fx:id="porukaValidacije" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+                <Label fx:id="porukaValidacije" styleClass="message-error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
                 <VBox fx:id="poljaIzjava" spacing="24" visible="false" managed="false">
                     <VBox spacing="16" styleClass="obrasci-kartica">
                         <Label text="%obrasci.sekcija.osiguranik" styleClass="title-h3"/>
@@ -320,6 +320,17 @@
                         </GridPane>
                     </VBox>
                 </VBox>
+            </VBox>
+            <VBox fx:id="pregledPdfa" spacing="24" visible="false" managed="false">
+                <Label fx:id="naslovPdfa" styleClass="title-h3" wrapText="true"/>
+                <HBox spacing="12">
+                    <Button text="%obrasci.pdf.nazad" styleClass="button-secondary" onAction="#nazadNaFormu"/>
+                    <Button text="%obrasci.pdf.sacuvaj" styleClass="button-secondary" onAction="#sacuvajPdf"/>
+                    <Button text="%obrasci.pdf.otvori" styleClass="button-primary" onAction="#otvoriPdf"/>
+                </HBox>
+                <Label text="%obrasci.pdf.stampa" styleClass="caption" wrapText="true"/>
+                <Label fx:id="porukaPdfa" styleClass="message-error" wrapText="true"
+                       maxWidth="Infinity" visible="false" managed="false"/>
             </VBox>
         </VBox>
     </content>
