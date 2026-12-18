@@ -3,6 +3,8 @@ package ba.sinbase.app.pomocne;
 import ba.sinbase.app.tema.ThemeManager;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.Button;
 import javafx.stage.Window;
 
 import java.util.ResourceBundle;
@@ -19,7 +21,10 @@ public final class DijalogPravilaKalkulatora {
         dijalog.setTitle(poruke.getString("kalkulator.pravila.naslov"));
         dijalog.setHeaderText(null);
         dijalog.setContentText(poruke.getString("kalkulator.pravila.opis"));
-        dijalog.getButtonTypes().setAll(new ButtonType(poruke.getString("kalkulator.pravila.zatvori")));
+        ButtonType zatvori = new ButtonType(
+                poruke.getString("kalkulator.pravila.zatvori"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        dijalog.getButtonTypes().setAll(zatvori);
+        ((Button) dijalog.getDialogPane().lookupButton(zatvori)).setDefaultButton(true);
         tema.registruj(dijalog);
         dijalog.showAndWait();
     }

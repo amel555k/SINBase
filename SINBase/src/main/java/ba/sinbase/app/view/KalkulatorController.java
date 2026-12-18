@@ -231,6 +231,16 @@ public final class KalkulatorController {
         }
         if (!unosJeIspravan) {
             prikaziPoruku("kalkulator.unos.greska", false);
+            List<Node> redoslijed = new java.util.ArrayList<>();
+            redoslijed.add(pogon);
+            redoslijed.addAll(obaveznaPolja);
+            redoslijed.addAll(switch (vrsta) {
+                case PUTNICKO -> List.of();
+                case TERETNO -> List.of(kategorija, osovine);
+                case AUTOBUS -> List.of(osovineAutobusa, razredAutobusa);
+            });
+            redoslijed.stream().filter(polje -> polje.getPseudoClassStates().contains(NEISPRAVNO))
+                    .findFirst().ifPresent(Node::requestFocus);
             return;
         }
 
@@ -275,6 +285,7 @@ public final class KalkulatorController {
             polisa = new Novac(new BigDecimal(iznos.replace(',', '.')).movePointRight(2).longValueExact());
         } catch (NumberFormatException | ArithmeticException greska) {
             oznaci(iznosPolise, true);
+            iznosPolise.requestFocus();
             prikaziPoruku("kalkulator.promjena.polisa.greska", false);
             return;
         }
@@ -289,6 +300,7 @@ public final class KalkulatorController {
         sakrijPoruku();
         if (promjenaVlasnistva.isSelected() && greska instanceof ArithmeticException) {
             oznaci(iznosPolise, true);
+            iznosPolise.requestFocus();
             prikaziPoruku("kalkulator.promjena.polisa.previsoka", false);
             return;
         }
