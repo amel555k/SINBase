@@ -96,6 +96,7 @@ public final class PostavkeController {
         veziVidljivost(ponovoUcitaj, viewModel.zauzetoProperty().not().and(viewModel.ucitanoProperty().not()));
         viewModel.naknadeProperty().addListener(
                 (ListChangeListener<RedNaknade>) promjena -> prikaziNaknade());
+        prikaziNaknade();
         veziVidljivost(obradaKopije, rezervneKopije.zauzetoProperty());
         veziVidljivost(rezultatKopije, rezultatKopije.textProperty().isNotEmpty());
         rezervneKopije.ishodProperty().addListener((prop, prije, ishod) -> prikaziIshodKopije(ishod));
@@ -185,6 +186,13 @@ public final class PostavkeController {
 
     private void prikaziNaknade() {
         tabelaNaknada.getChildren().clear();
+        if (viewModel.naknadeProperty().isEmpty()) {
+            Label prazno = new Label(poruke.getString("postavke.naknade.prazno"));
+            prazno.getStyleClass().add("text-secondary");
+            prazno.setWrapText(true);
+            tabelaNaknada.add(prazno, 0, 0, 4, 1);
+            return;
+        }
         dodajZaglavlje("postavke.naknade.naziv", 0);
         dodajZaglavlje("postavke.naknade.iznos", 1);
         dodajZaglavlje("postavke.naknade.zadano", 2);

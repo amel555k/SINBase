@@ -7,6 +7,5 @@ module sinbase.app {
     requires javafx.fxml;
 
     opens ba.sinbase.app.view to javafx.fxml;
-    opens ba.sinbase.app.galerija to javafx.fxml;
     exports ba.sinbase.app;
 }

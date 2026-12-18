@@ -19,34 +19,6 @@
     -fx-padding: 0;
 }
 
-.gallery-page {
-    -fx-padding: 32px;
-    -fx-spacing: 24px;
-}
-
-.gallery-header {
-    -fx-spacing: 24px;
-    -fx-padding: 0 0 8px 0;
-}
-
-.theme-control {
-    -fx-padding: 12px;
-    -fx-spacing: 8px;
-    -fx-background-color: -sb-color-bg-surface;
-    -fx-border-color: -sb-color-border-default;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-}
-
-.gallery-section {
-    -fx-padding: 24px;
-    -fx-spacing: 16px;
-    -fx-background-color: -sb-color-bg-surface;
-    -fx-border-color: -sb-color-border-default;
-    -fx-border-radius: 12px;
-    -fx-background-radius: 12px;
-}
-
 .section-title {
     -fx-font-size: 22px;
     -fx-font-weight: 600;
@@ -103,8 +75,7 @@
     -fx-cursor: hand;
 }
 
-.button:hover,
-.button.demo-hover {
+.button:hover {
     -fx-background-color: -sb-color-accent-soft;
     -fx-border-color: -sb-color-accent-hover;
 }
@@ -116,22 +87,16 @@
 }
 
 .button:focused,
-.button.demo-focus,
 .text-field:focused,
-.text-field.demo-focus,
 .combo-box:focused,
-.combo-box.demo-focus,
 .date-picker:focused,
-.date-picker.demo-focus,
-.menu-tile:focused,
-.menu-tile.demo-focus {
+.menu-tile:focused {
     -fx-border-color: -sb-color-focus-ring;
     -fx-border-width: 2px;
     -fx-border-insets: -2px;
 }
 
 .button:disabled,
-.button.demo-disabled,
 .text-field:disabled,
 .combo-box:disabled,
 .date-picker:disabled {
@@ -148,8 +113,7 @@
     -fx-text-fill: -sb-color-on-accent;
 }
 
-.button-primary:hover,
-.button-primary.demo-hover {
+.button-primary:hover {
     -fx-background-color: -sb-color-accent-hover;
     -fx-border-color: -sb-color-accent-hover;
 }
@@ -165,8 +129,7 @@
     -fx-text-fill: -sb-color-text-primary;
 }
 
-.button-secondary:hover,
-.button-secondary.demo-hover {
+.button-secondary:hover {
     -fx-background-color: -sb-color-accent-soft;
     -fx-border-color: -sb-color-accent-default;
 }
@@ -177,8 +140,7 @@
     -fx-text-fill: -sb-color-on-accent;
 }
 
-.button-danger:hover,
-.button-danger.demo-hover {
+.button-danger:hover {
     -fx-background-color: derive(-sb-color-error-default, -12%);
     -fx-border-color: -sb-color-error-default;
 }
@@ -221,10 +183,7 @@
 
 .text-field:hover,
 .combo-box:hover,
-.date-picker:hover,
-.text-field.demo-hover,
-.combo-box.demo-hover,
-.date-picker.demo-hover {
+.date-picker:hover {
     -fx-border-color: -sb-color-accent-hover;
 }
 
@@ -245,6 +204,7 @@
 .text-field.input-error,
 .text-field:invalid,
 .combo-box.input-error,
+.combo-box:invalid,
 .date-picker.input-error {
     -fx-border-color: -sb-color-error-default;
     -fx-border-width: 2px;
@@ -403,19 +363,9 @@
     -fx-cursor: hand;
 }
 
-.menu-tile:hover,
-.menu-tile.demo-hover {
+.menu-tile:hover {
     -fx-background-color: -sb-color-accent-soft;
     -fx-border-color: -sb-color-accent-default;
-}
-
-.menu-tile.demo-disabled {
-    -fx-background-color: -sb-color-bg-surface-alt;
-    -fx-opacity: 1;
-}
-
-.menu-tile.demo-disabled .label {
-    -fx-text-fill: -sb-color-text-disabled;
 }
 
 .message-info,
@@ -462,8 +412,7 @@ Label.message-error,
     -fx-text-fill: -sb-color-error-default;
 }
 
-.dialog-pane,
-.dialog-preview {
+.dialog-pane {
     -fx-background-color: -sb-color-bg-surface;
     -fx-border-color: -sb-color-border-default;
     -fx-border-radius: 12px;
@@ -479,16 +428,9 @@ Label.message-error,
     -fx-text-fill: -sb-color-text-primary;
 }
 
-.dialog-preview {
-    -fx-max-width: 480px;
-    -fx-padding: 24px;
-    -fx-spacing: 16px;
-}
-
 .application-shell,
 .page-container,
-.main-menu-page,
-.placeholder-page {
+.main-menu-page {
     -fx-background-color: -sb-color-bg-base;
 }
 
@@ -661,11 +603,6 @@ Label.message-error,
     -fx-border-width: 1px;
 }
 
-.placeholder-page {
-    -fx-padding: 32px;
-    -fx-spacing: 24px;
-}
-
 .evidencija-page {
     -fx-padding: 32px;
     -fx-spacing: 24px;
@@ -715,10 +652,6 @@ Label.message-error,
 
 .evidencija-table .table-cell {
     -fx-padding: 8px 12px;
-}
-
-.placeholder-page .button {
-    -fx-min-width: 200px;
 }
 
 .postavke-page {

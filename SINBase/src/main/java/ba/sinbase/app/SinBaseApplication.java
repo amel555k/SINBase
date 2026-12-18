@@ -1,7 +1,5 @@
 package ba.sinbase.app;
 
-import ba.sinbase.app.galerija.GalerijaController;
-import ba.sinbase.app.galerija.GalerijaViewModel;
 import ba.sinbase.app.navigacija.Navigacija;
 import ba.sinbase.app.pomocne.ObradaGresaka;
 import ba.sinbase.app.tema.ThemeManager;
@@ -32,7 +30,6 @@ public final class SinBaseApplication extends Application {
     private SinBaseContext context;
     private Stage glavniProzor;
     private ThemeManager themeManager;
-    private GalerijaViewModel galerijaViewModel;
     private ObavjestenjaViewModel obavjestenjaViewModel;
     private EvidencijaViewModel evidencijaViewModel;
 
@@ -91,87 +88,59 @@ public final class SinBaseApplication extends Application {
 
     private void prikaziProzor(Stage stage, Postavke postavke) throws IOException {
         ResourceBundle poruke = ResourceBundle.getBundle("ba.sinbase.app.messages_bs");
-        FXMLLoader ucitavac;
-        Navigacija navigacija;
-        RezervneKopijeViewModel rezervneKopije;
-        if (galerijaJeOmogucena()) {
-            navigacija = null;
-            rezervneKopije = null;
-            galerijaViewModel = new GalerijaViewModel(
-                    context.postavke(),
-                    themeManager,
-                    postavke,
-                    greska -> prikaziGresku(greska, stage));
-            ucitavac = new FXMLLoader(
-                    SinBaseApplication.class.getResource("galerija/GalerijaView.fxml"), poruke);
-            ucitavac.setControllerFactory(tip -> {
-                if (tip == GalerijaController.class) {
-                    return new GalerijaController(galerijaViewModel, themeManager, poruke);
-                }
-                throw new IllegalStateException();
-            });
-        } else {
-            rezervneKopije = new RezervneKopijeViewModel(
-                    context.rezervneKopije(), context.dnevnik()::evidentirajGresku);
-            obavjestenjaViewModel = new ObavjestenjaViewModel(
-                    context.obavjestenja(),
-                    context.evidencija(),
-                    context.postavke(),
-                    Clock.systemDefaultZone(),
-                    rezervneKopije.zauzetoProperty()::get,
-                    greska -> prikaziGresku(greska, stage));
-            evidencijaViewModel = new EvidencijaViewModel(
-                    context.evidencija(),
-                    obavjestenjaViewModel,
-                    poruke,
-                    rezervneKopije.zauzetoProperty()::get,
-                    greska -> prikaziGresku(greska, stage));
-            PostavkeViewModel postavkeViewModel = new PostavkeViewModel(
-                    context.postavke(), postavke, greska -> prikaziGresku(greska, stage),
-                    obavjestenjaViewModel::osvjezi);
-            rezervneKopije.ishodProperty().addListener((prop, prethodni, ishod) -> {
-                if (ishod != null && ishod.bazaZamijenjena()) {
-                    postavkeViewModel.ponovoUcitaj();
-                    evidencijaViewModel.ponovoUcitaj();
-                    obavjestenjaViewModel.osvjezi();
-                }
-            });
-            ObrasciViewModel obrasciViewModel = new ObrasciViewModel(
-                    context.obrasci(), greska -> prikaziGresku(greska, stage));
-            KalkulatorViewModel kalkulatorViewModel = new KalkulatorViewModel(context.kalkulator(), context.ponude());
-            navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
-                    obrasciViewModel, kalkulatorViewModel, postavkeViewModel, rezervneKopije, themeManager);
-            GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
-                    poruke.getString("app.naslov"));
-            ucitavac = new FXMLLoader(
-                    SinBaseApplication.class.getResource("view/GlavniProzor.fxml"), poruke);
-            ucitavac.setControllerFactory(tip -> {
-                if (tip == GlavniProzorController.class) {
-                    return new GlavniProzorController(viewModel, postavkeViewModel, navigacija, themeManager, poruke);
-                }
-                throw new IllegalStateException();
-            });
-        }
+        RezervneKopijeViewModel rezervneKopije = new RezervneKopijeViewModel(
+                context.rezervneKopije(), context.dnevnik()::evidentirajGresku);
+        obavjestenjaViewModel = new ObavjestenjaViewModel(
+                context.obavjestenja(),
+                context.evidencija(),
+                context.postavke(),
+                Clock.systemDefaultZone(),
+                rezervneKopije.zauzetoProperty()::get,
+                greska -> prikaziGresku(greska, stage));
+        evidencijaViewModel = new EvidencijaViewModel(
+                context.evidencija(),
+                obavjestenjaViewModel,
+                poruke,
+                rezervneKopije.zauzetoProperty()::get,
+                greska -> prikaziGresku(greska, stage));
+        PostavkeViewModel postavkeViewModel = new PostavkeViewModel(
+                context.postavke(), postavke, greska -> prikaziGresku(greska, stage),
+                obavjestenjaViewModel::osvjezi);
+        rezervneKopije.ishodProperty().addListener((prop, prethodni, ishod) -> {
+            if (ishod != null && ishod.bazaZamijenjena()) {
+                postavkeViewModel.ponovoUcitaj();
+                evidencijaViewModel.ponovoUcitaj();
+                obavjestenjaViewModel.osvjezi();
+            }
+        });
+        ObrasciViewModel obrasciViewModel = new ObrasciViewModel(
+                context.obrasci(), greska -> prikaziGresku(greska, stage));
+        KalkulatorViewModel kalkulatorViewModel = new KalkulatorViewModel(context.kalkulator(), context.ponude());
+        Navigacija navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
+                obrasciViewModel, kalkulatorViewModel, postavkeViewModel, rezervneKopije, themeManager);
+        GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
+                poruke.getString("app.naslov"));
+        FXMLLoader ucitavac = new FXMLLoader(
+                SinBaseApplication.class.getResource("view/GlavniProzor.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> {
+            if (tip == GlavniProzorController.class) {
+                return new GlavniProzorController(viewModel, postavkeViewModel, navigacija, themeManager, poruke);
+            }
+            throw new IllegalStateException();
+        });
 
         Scene scena = new Scene(ucitavac.load(), 1366, 768);
         themeManager.registruj(scena);
-        if (rezervneKopije != null) {
-            scena.getRoot().disableProperty().bind(rezervneKopije.zauzetoProperty());
-        }
+        scena.getRoot().disableProperty().bind(rezervneKopije.zauzetoProperty());
         stage.setScene(scena);
-        stage.setMinWidth(960);
-        stage.setMinHeight(700);
-        if (galerijaJeOmogucena()) {
-            ucitavac.<GalerijaController>getController().povezi(stage);
-        } else {
-            ucitavac.<GlavniProzorController>getController().povezi(stage);
-        }
+        var ekran = javafx.stage.Screen.getPrimary().getVisualBounds();
+        stage.setMinWidth(Math.min(960, ekran.getWidth()));
+        stage.setMinHeight(Math.min(640, ekran.getHeight()));
+        stage.setWidth(Math.min(1366, ekran.getWidth()));
+        stage.setHeight(Math.min(768, ekran.getHeight()));
+        ucitavac.<GlavniProzorController>getController().povezi(stage);
         stage.setOnCloseRequest(dogadaj -> {
-            if (galerijaViewModel != null && galerijaViewModel.cuvanjeProperty().get()) {
-                dogadaj.consume();
-                return;
-            }
-            if (navigacija != null && !navigacija.dozvoliZatvaranje()) {
+            if (!navigacija.dozvoliZatvaranje()) {
                 dogadaj.consume();
                 return;
             }
@@ -207,10 +176,5 @@ public final class SinBaseApplication extends Application {
             aktivniKontekst.close();
             context = null;
         }
-    }
-
-    private static boolean galerijaJeOmogucena() {
-        return Boolean.getBoolean("sinbase.dev")
-                && Boolean.getBoolean("sinbase.ui.gallery");
     }
 }

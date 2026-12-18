@@ -120,8 +120,15 @@ public final class EvidencijaDijalogController {
         dijalog.initOwner(Objects.requireNonNull(vlasnik, "vlasnik"));
         dijalog.initModality(Modality.APPLICATION_MODAL);
         dijalog.setTitle(poruke.getString(kljucNaslova()));
-        dijalog.getDialogPane().setContent(sadrzaj);
-        dijalog.getDialogPane().setPrefSize(960, 660);
+        var ekran = javafx.stage.Screen.getScreensForRectangle(
+                vlasnik.getX(), vlasnik.getY(), vlasnik.getWidth(), vlasnik.getHeight());
+        var granice = (ekran.isEmpty() ? javafx.stage.Screen.getPrimary() : ekran.getFirst()).getVisualBounds();
+        var sadrzajSaPomicanjem = new javafx.scene.control.ScrollPane(sadrzaj);
+        sadrzajSaPomicanjem.setFitToWidth(true);
+        sadrzajSaPomicanjem.setFocusTraversable(false);
+        dijalog.getDialogPane().setContent(sadrzajSaPomicanjem);
+        dijalog.getDialogPane().setPrefSize(
+                Math.min(960, granice.getWidth() - 32), Math.min(660, granice.getHeight() - 48));
         ButtonType zatvori = new ButtonType(
                 poruke.getString("evidencija.dialog.zatvori"), ButtonBar.ButtonData.CANCEL_CLOSE);
         dijalog.setResultConverter(tip -> {
