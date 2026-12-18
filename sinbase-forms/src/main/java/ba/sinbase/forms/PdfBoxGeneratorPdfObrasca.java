@@ -25,6 +25,8 @@ import java.util.Objects;
 
 public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
     private static final float VELICINA_FONTA = 8.5f;
+    private static final float VELICINA_FONTA_DATUMA = 9.5f;
+    private static final float NAJMANJI_FONT_POLJA = 6f;
     private static final float MARGINA = 42f;
     private static final DateTimeFormatter FORMAT_DATUMA = DateTimeFormatter.ofPattern("dd.MM.yyyy.");
 
@@ -65,40 +67,41 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
         upisi(stream, page, font, 116, 234, data.imePrezime());
         upisi(stream, page, font, 371, 234, data.jmbg());
         upisi(stream, page, font, 98, 261, data.adresa());
-        upisi(stream, page, font, 62, 307, data.brojPolice());
+        upisi(stream, page, font, 62, 314, data.brojPolice());
         upisi(stream, page, font, 385, 315, format(data.polisaOd()));
-        upisi(stream, page, font, 500, 315, format(data.polisaDo()));
-        upisi(stream, page, font, 375, 342, data.osiguravajuceDrustvo());
+        upisi(stream, page, font, 64, 341, format(data.polisaDo()));
+        upisi(stream, page, font, 386, 342, data.osiguravajuceDrustvo());
         upisi(stream, page, font, 112, 444, data.vrstaITipVozila());
         upisi(stream, page, font, 112, 478, data.brojSasije());
         upisi(stream, page, font, 112, 512, data.registarskiBroj());
-        upisi(stream, page, font, 375, 690, data.brojLicneKarte());
+        upisi(stream, page, font, 332, 713, data.brojLicneKarte());
     }
 
     private void popuniBonusMalus(
             PDPageContentStream stream, PDPage page, PDType0Font font, PodaciZahtjevaBonusMalus data)
             throws IOException {
-        upisi(stream, page, font, 65, 313, data.imePrezime());
-        upisi(stream, page, font, 65, 347, data.adresa());
-        upisi(stream, page, font, 65, 381, data.idJmb());
-        upisi(stream, page, font, 65, 415, data.telefon());
-        upisi(stream, page, font, 65, 449, data.brojPolice());
-        upisi(stream, page, font, 65, 483, String.join(" · ",
+        upisi(stream, page, font, 144, 297, data.imePrezime());
+        upisi(stream, page, font, 181, 331, data.adresa());
+        upisi(stream, page, font, 109, 365, data.idJmb());
+        upisi(stream, page, font, 167, 399, data.telefon());
+        upisi(stream, page, font, 135, 433, data.brojPolice());
+        upisi(stream, page, font, 65, 493, String.join(" · ",
                 data.vrstaVozila(), data.marka(), data.tipVozila(),
                 data.brojSasije(), data.registarskeOznake()));
-        upisi(stream, page, font, 65, 549, data.osiguravajuceDrustvo());
-        upisi(stream, page, font, 84, 619, data.mjesto());
-        upisi(stream, page, font, 84, 651, format(data.datumPodnosenja()));
+        upisi(stream, page, font, 348, 533, data.osiguravajuceDrustvo());
+        upisi(stream, page, font, 84, 615, data.mjesto());
+        upisi(stream, page, font, 101, 647, format(data.datumPodnosenja()));
     }
 
     private void popuniPovrat(
             PDPageContentStream stream, PDPage page, PDType0Font font, PodaciZahtjevaPovratPremije data)
             throws IOException {
-        upisi(stream, page, font, 257, 78, data.ime() + " " + data.prezime()
-                + ", rođen/a " + format(data.datumRodjenja()));
-        upisi(stream, page, font, 430, 105, data.mjesto());
-        upisi(stream, page, font, 430, 121, format(data.datumPodnosenja()));
-        upisi(stream, page, font, 56, 137, data.adresa() + ", " + data.telefon());
+        upisiNaLiniju(stream, page, font, 58, 298, 69, Poravnanje.CENTAR, VELICINA_FONTA,
+                data.ime() + " " + data.prezime() + ", " + format(data.datumRodjenja()));
+        upisiNaLiniju(stream, page, font, 420, 512, 113.8f, Poravnanje.CENTAR, VELICINA_FONTA_DATUMA,
+                format(data.datumPodnosenja()));
+        upisiNaLiniju(stream, page, font, 58, 298, 113.5f, Poravnanje.CENTAR, VELICINA_FONTA,
+                data.adresa() + ", " + data.telefon());
         upisi(stream, page, font, 278, 243, data.brojPolice());
         upisi(stream, page, font, 466, 243, format(data.polisaOd()));
         upisi(stream, page, font, 76, 265, format(data.polisaDo()));
@@ -106,11 +109,11 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
         upisi(stream, page, font, 56, 287, data.markaVozila());
         upisi(stream, page, font, 260, 287, data.registarskeOznake());
         upisi(stream, page, font, 375, 287, razlog(data.razlogOdjave()));
-        upisi(stream, page, font, 310, 365, data.brojRacuna());
-        upisi(stream, page, font, 56, 391, data.banka());
-        upisi(stream, page, font, 260, 448, data.brojPolice());
-        upisi(stream, page, font, 300, 685, data.brojLicneKarte());
-        upisi(stream, page, font, 268, 727, data.imeRadnika());
+        upisi(stream, page, font, 335, 365, data.brojRacuna());
+        upisi(stream, page, font, 61, 386, data.banka());
+        upisi(stream, page, font, 389, 437, data.brojPolice());
+        upisi(stream, page, font, 323, 685, data.brojLicneKarte());
+        upisi(stream, page, font, 226, 711, data.imeRadnika());
     }
 
     private void upisi(
@@ -120,9 +123,38 @@ public final class PdfBoxGeneratorPdfObrasca implements GeneratorPdfObrasca {
         if (x + sirina > page.getMediaBox().getWidth() - MARGINA) {
             throw new PoslovnaGreska("obrasci.pdf.polje_predugacko");
         }
+        upisiTekst(stream, page, font, x, vrh + VELICINA_FONTA, VELICINA_FONTA, tekst);
+    }
+
+    private void upisiNaLiniju(
+            PDPageContentStream stream, PDPage page, PDType0Font font,
+            float lijevo, float desno, float osnovica, Poravnanje poravnanje,
+            float najveciFont, String tekst)
+            throws IOException {
+        float sirinaPoTacki = font.getStringWidth(tekst) / 1000f;
+        float velicina = Math.min(najveciFont, (desno - lijevo) / sirinaPoTacki);
+        if (velicina < NAJMANJI_FONT_POLJA) {
+            throw new PoslovnaGreska("obrasci.pdf.polje_predugacko");
+        }
+        float sirinaTeksta = sirinaPoTacki * velicina;
+        float x = switch (poravnanje) {
+            case LIJEVO -> lijevo;
+            case CENTAR -> lijevo + (desno - lijevo - sirinaTeksta) / 2f;
+            case DESNO -> desno - sirinaTeksta;
+        };
+        upisiTekst(stream, page, font, x, osnovica, velicina, tekst);
+    }
+
+    private enum Poravnanje {
+        LIJEVO, CENTAR, DESNO
+    }
+
+    private void upisiTekst(
+            PDPageContentStream stream, PDPage page, PDType0Font font,
+            float x, float osnovica, float velicina, String tekst) throws IOException {
         stream.beginText();
-        stream.setFont(font, VELICINA_FONTA);
-        stream.newLineAtOffset(x, page.getMediaBox().getHeight() - vrh - VELICINA_FONTA);
+        stream.setFont(font, velicina);
+        stream.newLineAtOffset(x, page.getMediaBox().getHeight() - osnovica);
         stream.showText(tekst);
         stream.endText();
     }

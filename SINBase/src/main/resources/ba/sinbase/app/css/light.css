@@ -1,0 +1,24 @@
+.root {
+    -sb-color-transparent: transparent;
+    -sb-color-bg-base: #F4F8FE;
+    -sb-color-bg-surface: #FFFFFF;
+    -sb-color-bg-surface-alt: #EAF1FB;
+    -sb-color-border-default: #C9D8EE;
+    -sb-color-text-primary: #0F2440;
+    -sb-color-text-secondary: #4A5F7D;
+    -sb-color-text-disabled: #8FA1BC;
+    -sb-color-accent-default: #1565C0;
+    -sb-color-accent-hover: #0D47A1;
+    -sb-color-accent-pressed: #0A3880;
+    -sb-color-accent-soft: #DCE9FB;
+    -sb-color-on-accent: #FFFFFF;
+    -sb-color-focus-ring: #1E88E5;
+    -sb-color-error-default: #C62828;
+    -sb-color-error-bg: #FDECEC;
+    -sb-color-success-default: #2E7D32;
+    -sb-color-success-bg: #E6F4E7;
+    -sb-color-row-expiring-bg: #FFF1CC;
+    -sb-color-row-expiring-bar: #F59E0B;
+    -sb-color-row-expired-bg: #FFEDF0;
+    -sb-color-row-expired-bar: #D32F2F;
+}

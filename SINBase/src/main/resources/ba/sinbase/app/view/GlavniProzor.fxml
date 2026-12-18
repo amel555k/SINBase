@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.image.ImageView?>
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ba.sinbase.app.view.GlavniProzorController"
+            styleClass="application-shell">
+    <fx:define>
+        <ToggleGroup fx:id="navigacionaGrupa"/>
+    </fx:define>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="32.0" styleClass="navigation-bar">
+            <HBox alignment="CENTER_LEFT" styleClass="brand-lockup">
+                <ImageView fx:id="logo" accessibleText="%app.naslov"
+                           fitHeight="32.0" fitWidth="118.0"
+                           preserveRatio="true" smooth="true"/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox alignment="CENTER_RIGHT" spacing="24.0">
+                <HBox spacing="8.0" styleClass="navigation-links">
+                    <ToggleButton text="%meni.navigacija.glavniMeni"
+                                  userData="GLAVNI_MENI"
+                                  toggleGroup="$navigacionaGrupa"
+                                  styleClass="navigation-link"
+                                  onAction="#otvoriEkran"/>
+                    <ToggleButton text="%meni.navigacija.evidencija"
+                                  userData="EVIDENCIJA"
+                                  toggleGroup="$navigacionaGrupa"
+                                  styleClass="navigation-link"
+                                  onAction="#otvoriEkran"/>
+                    <ToggleButton text="%meni.navigacija.postavke"
+                                  userData="POSTAVKE"
+                                  toggleGroup="$navigacionaGrupa"
+                                  styleClass="navigation-link"
+                                  onAction="#otvoriEkran"/>
+                    <ToggleButton text="%meni.navigacija.obrasci"
+                                  userData="OBRASCI"
+                                  toggleGroup="$navigacionaGrupa"
+                                  styleClass="navigation-link"
+                                  onAction="#otvoriEkran"/>
+                    <ToggleButton text="%meni.navigacija.kalkulator"
+                                  userData="KALKULATOR"
+                                  toggleGroup="$navigacionaGrupa"
+                                  styleClass="navigation-link"
+                                  onAction="#otvoriEkran"/>
+                </HBox>
+                <Button fx:id="promjenaRezim" styleClass="prekidac-rezima" onAction="#promijeniRezim">
+                    <graphic>
+                        <Region styleClass="ikona-rezima"/>
+                    </graphic>
+                </Button>
+            </HBox>
+        </HBox>
+    </top>
+    <center>
+        <StackPane styleClass="page-container">
+            <StackPane fx:id="sadrzaj"/>
+            <Label fx:id="obavijest" styleClass="obavijest"
+                   StackPane.alignment="BOTTOM_RIGHT" wrapText="true" maxWidth="360"
+                   visible="false" mouseTransparent="true">
+                <StackPane.margin>
+                    <Insets right="24" bottom="24"/>
+                </StackPane.margin>
+            </Label>
+        </StackPane>
+    </center>
+</BorderPane>

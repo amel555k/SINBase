@@ -72,6 +72,10 @@ class SqlitePostavkeRepositoryTest {
 
         naknadeRepository.azurirajIznos("tehnicki_pregled_dizel", new Novac(9900));
 
+        assertThat(naknadeRepository.pronadjiSve())
+                .filteredOn(naknada -> naknada.kod().equals("tehnicki_pregled_dizel"))
+                .containsExactly(new FiksnaNaknada("tehnicki_pregled_dizel",
+                        "Tehnički pregled, dizel vozila", new Novac(9900), new Novac(9100)));
         assertThat(readFixedAmounts()).containsEntry("tehnicki_pregled_dizel", 9900L);
         assertThat(readDefaultFixedAmount()).isEqualTo(9100L);
         assertThat(new SqliteTarifeRepository(database).pronadjiFiksneNaknade(null, 0))

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:id="sadrzaj"
+      fx:controller="ba.sinbase.app.view.EvidencijaDijalogController"
+      spacing="20.0"
+      styleClass="evidencija-dialog">
+    <VBox spacing="8.0">
+        <Label fx:id="naslov" text="%evidencija.dialog.dodaj.naslov" styleClass="title-h3"/>
+        <Label text="%evidencija.dialog.opis" styleClass="caption"/>
+    </VBox>
+    <GridPane hgap="16.0" vgap="12.0">
+        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label text="%evidencija.dialog.brojPolise" styleClass="body-strong"/>
+            <TextField fx:id="brojPolise" promptText="%evidencija.dialog.brojPolise.prompt"/>
+            <Label fx:id="brojPoliseGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label text="%evidencija.dialog.ime" styleClass="body-strong"/>
+            <TextField fx:id="ime" promptText="%evidencija.dialog.ime.prompt"/>
+            <Label fx:id="imeGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="0">
+            <Label text="%evidencija.dialog.prezime" styleClass="body-strong"/>
+            <TextField fx:id="prezime" promptText="%evidencija.dialog.prezime.prompt"/>
+            <Label fx:id="prezimeGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <Label text="%evidencija.dialog.telefon" styleClass="body-strong"/>
+            <TextField fx:id="telefon" promptText="%evidencija.dialog.telefon.prompt"/>
+            <Label fx:id="telefonGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label text="%evidencija.dialog.kuca" styleClass="body-strong"/>
+            <ComboBox fx:id="osiguravajucaKuca" maxWidth="Infinity"
+                      promptText="%evidencija.dialog.kuca.prompt"/>
+            <Label fx:id="osiguravajucaKucaGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+            <Label text="%evidencija.dialog.vrstaVozila" styleClass="body-strong"/>
+            <ComboBox fx:id="vrstaVozila" maxWidth="Infinity"
+                      promptText="%evidencija.dialog.vrstaVozila.prompt"/>
+            <Label fx:id="vrstaVozilaGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+            <Label text="%evidencija.dialog.imeVozila" styleClass="body-strong"/>
+            <TextField fx:id="imeVozila" promptText="%evidencija.dialog.imeVozila.prompt"/>
+            <Label fx:id="imeVozilaGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <Label text="%evidencija.dialog.pocetak" styleClass="body-strong"/>
+            <DatePicker fx:id="pocetakRegistracije" maxWidth="Infinity"
+                        promptText="%evidencija.dialog.datum.prompt"/>
+            <Label fx:id="pocetakRegistracijeGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="2">
+            <Label text="%evidencija.dialog.kraj" styleClass="body-strong"/>
+            <DatePicker fx:id="krajRegistracije" maxWidth="Infinity"
+                        promptText="%evidencija.dialog.datum.prompt"/>
+            <Label fx:id="krajRegistracijeGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="3"
+              GridPane.columnSpan="2">
+            <Label text="%evidencija.dialog.cijena" styleClass="body-strong"/>
+            <TextField fx:id="cijena" promptText="%evidencija.dialog.cijena.prompt"/>
+            <Label fx:id="cijenaGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6.0" GridPane.columnIndex="2" GridPane.rowIndex="3">
+            <Label text="%evidencija.dialog.napomena" styleClass="body-strong"/>
+            <TextField fx:id="napomena" promptText="%evidencija.dialog.napomena.prompt"/>
+            <Label fx:id="napomenaGreska" styleClass="validation-message" wrapText="true"/>
+        </VBox>
+    </GridPane>
+</VBox>

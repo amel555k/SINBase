@@ -1,5 +1,14 @@
 # Frontend arhitektura
 
+## UI paketi i MVVM
+
+- `ba.sinbase.app.view` sadrži FXML prikaze i tanke kontrolere za vezivanje događaja i svojstava; prikaz ne pristupa bazi ni persistence sloju.
+- `ba.sinbase.app.viewmodel` sadrži stanje i komande ekrana; ViewModel dobija potrebne servise kroz konstruktor i koristi samo njihove javne servisne API-je.
+- `ba.sinbase.app.pomocne` sadrži zajedničko formatiranje novca/datuma i centralno prikazivanje grešaka.
+- `ba.sinbase.app` je ulazna tačka i kompozicijski sloj: otvara `SinBaseContext`, povezuje prikaz s ViewModelom i zatvara kontekst pri gašenju.
+
+Backend trenutno izlaže servise kao konkretne klase preko `SinBaseContext`, ne kao zasebne Java interfejse. UI zato koristi samo njihove javne servisne metode; ViewModeli ne zavise od repozitorija, JDBC-a ni Flywaya. Novi ViewModel dobija samo servis koji mu treba, ne cijeli kontekst.
+
 ## Pokretanje konteksta
 
 JavaFX frontend dobija zavisnosti aplikacije iz `ba.sinbase.context.SinBaseContext`.
@@ -91,3 +100,13 @@ U `Application.stop()` poziva se `context.close()`. Poziv pravi automatsku sigur
 kopiju baze, zatim završava kontekst; ponovljeni poziv ne pravi duplikat kopije.
 Greška pri pravljenju kopije nije prešućena. Automatske kopije se čuvaju u
 `backups/automatic` uz aktivnu bazu.
+
+## Teme i stilovi
+
+Zajednički stilovi komponenti nalaze se u `css/base.css`, a palete u `css/light.css`
+i `css/dark.css`. Boje su looked-up vrijednosti definisane na `.root`, tako da
+komponente koriste iste stilove u oba režima. `ThemeManager` primjenjuje odabranu
+paletu na sve registrovane scene i dijaloge; režim se učitava iz `PostavkeService`
+pri pokretanju, a promjene se snimaju kroz isti servis. Inter font je ugrađen uz
+SIL Open Font License. Razvojna galerija je dostupna samo uz
+`-Dsinbase.dev=true -Dsinbase.ui.gallery=true`.
