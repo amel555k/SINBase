@@ -7,6 +7,7 @@ import ba.sinbase.app.pomocne.ObradaGresaka;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.view.GlavniProzorController;
 import ba.sinbase.app.viewmodel.GlavniProzorViewModel;
+import ba.sinbase.app.viewmodel.KalkulatorViewModel;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import ba.sinbase.app.viewmodel.ObrasciViewModel;
@@ -137,8 +138,9 @@ public final class SinBaseApplication extends Application {
             });
             ObrasciViewModel obrasciViewModel = new ObrasciViewModel(
                     context.obrasci(), greska -> prikaziGresku(greska, stage));
+            KalkulatorViewModel kalkulatorViewModel = new KalkulatorViewModel(context.kalkulator());
             navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
-                    obrasciViewModel, postavkeViewModel, rezervneKopije, themeManager);
+                    obrasciViewModel, kalkulatorViewModel, postavkeViewModel, rezervneKopije, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(
                     poruke.getString("app.naslov"));
             ucitavac = new FXMLLoader(
