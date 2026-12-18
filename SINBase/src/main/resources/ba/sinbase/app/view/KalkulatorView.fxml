@@ -27,6 +27,8 @@
                               toggleGroup="$grupaVrste" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <ToggleButton fx:id="teretno" text="%kalkulator.vrsta.teretno"
                               toggleGroup="$grupaVrste" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="autobus" text="%kalkulator.vrsta.autobus"
+                              toggleGroup="$grupaVrste" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
             <HBox spacing="12">
                 <Button fx:id="dugmeOcisti" text="%kalkulator.ocisti" styleClass="button-secondary" onAction="#ocisti"/>
@@ -100,9 +102,29 @@
                         <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="3" GridPane.columnSpan="2">
                             <Label text="%kalkulator.bonusMalus" styleClass="body-strong"/>
                             <TextField fx:id="bonusMalus" promptText="%kalkulator.bonusMalus.prompt" maxWidth="Infinity"/>
+                            <ComboBox fx:id="razredAutobusa" promptText="%kalkulator.bonusMalus.prompt" maxWidth="Infinity" visible="false" managed="false"/>
                             <Label text="%kalkulator.bonusMalus.opis" styleClass="caption" wrapText="true"/>
                         </VBox>
-                        <VBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="4" GridPane.columnSpan="2">
+                        <GridPane fx:id="autobuskaPolja" hgap="16" vgap="16" visible="false" managed="false"
+                                  GridPane.rowIndex="4" GridPane.columnSpan="2">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <VBox spacing="6">
+                                <Label text="%kalkulator.masa" styleClass="body-strong"/>
+                                <TextField fx:id="masaAutobusa" promptText="%kalkulator.masa.prompt"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1">
+                                <Label text="%kalkulator.autobus.osovine" styleClass="body-strong"/>
+                                <ComboBox fx:id="osovineAutobusa" promptText="%kalkulator.osovine.prompt" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="1">
+                                <Label text="%kalkulator.autobus.mjesta" styleClass="body-strong"/>
+                                <TextField fx:id="mjestaAutobusa" promptText="%kalkulator.autobus.mjesta.prompt"/>
+                            </VBox>
+                        </GridPane>
+                        <VBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="5" GridPane.columnSpan="2">
                             <CheckBox fx:id="oldtajmer" text="%kalkulator.oldtajmer"/>
                             <CheckBox fx:id="potvrdaVlasnistva" text="%kalkulator.naknada.vlasnistvo"/>
                             <CheckBox fx:id="saobracajna" text="%kalkulator.naknada.saobracajna"/>

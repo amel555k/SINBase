@@ -14,6 +14,8 @@ import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Button;
+import javafx.scene.Node;
+import javafx.scene.layout.GridPane;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -39,6 +41,12 @@ public final class KalkulatorController {
     @FXML private ToggleGroup grupaVrste;
     @FXML private ToggleButton putnicko;
     @FXML private ToggleButton teretno;
+    @FXML private ToggleButton autobus;
+    @FXML private GridPane autobuskaPolja;
+    @FXML private TextField masaAutobusa;
+    @FXML private TextField mjestaAutobusa;
+    @FXML private ComboBox<Integer> osovineAutobusa;
+    @FXML private ComboBox<String> razredAutobusa;
     @FXML private ComboBox<Pogon> pogon;
     @FXML private TextField zapremina;
     @FXML private TextField snaga;
@@ -92,17 +100,31 @@ public final class KalkulatorController {
             }
         });
         kategorija.setItems(FXCollections.observableArrayList("N1", "N2", "N3"));
-        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine).forEach(this::poveziUnos);
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine, masaAutobusa, mjestaAutobusa).forEach(this::poveziUnos);
         pogon.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(pogon));
         kategorija.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(kategorija));
+        osovineAutobusa.getItems().setAll(2, 3, 4);
+        for (int razred = 14; razred >= 1; razred--) {
+            razredAutobusa.getItems().add("P" + razred);
+        }
+        osovineAutobusa.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(osovineAutobusa));
+        razredAutobusa.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(razredAutobusa));
         grupaVrste.selectedToggleProperty().addListener((prop, prije, poslije) -> {
-            boolean putnickoVozilo = poslije == putnicko;
-            putnickaPolja.setVisible(putnickoVozilo);
-            putnickaPolja.setManaged(putnickoVozilo);
-            teretnaPolja.setVisible(!putnickoVozilo);
-            teretnaPolja.setManaged(!putnickoVozilo);
+            if (poslije == null) {
+                grupaVrste.selectToggle(prije);
+                return;
+            }
+            boolean autobusOdabran = poslije == autobus;
+            prikazi(putnickaPolja, poslije != teretno);
+            prikazi(teretnaPolja, poslije == teretno);
+            prikazi(autobuskaPolja, autobusOdabran);
+            prikazi(bonusMalus, !autobusOdabran);
+            prikazi(razredAutobusa, autobusOdabran);
             sakrijPoruku();
         });
+        autobus.disableProperty().bind(viewModel.racunaProperty());
+        putnicko.disableProperty().bind(viewModel.racunaProperty());
+        teretno.disableProperty().bind(viewModel.racunaProperty());
         viewModel.racunaProperty().addListener((prop, prije, poslije) -> {
             if (poslije) {
                 poruka.setText(poruke.getString("kalkulator.izracunavanje"));
@@ -116,18 +138,23 @@ public final class KalkulatorController {
     @FXML
     private void izracunaj() {
         sakrijPoruku();
-        List<TextField> obaveznaPolja = putnicko.isSelected()
-                ? List.of(zapremina, snaga, godina, bonusMalus)
-                : List.of(zapremina, godina, bonusMalus, masa, nosivost);
+        VrstaVozila vrsta = autobus.isSelected() ? VrstaVozila.AUTOBUS
+                : teretno.isSelected() ? VrstaVozila.TERETNO : VrstaVozila.PUTNICKO;
+        List<TextField> obaveznaPolja = switch (vrsta) {
+            case PUTNICKO -> List.of(zapremina, snaga, godina, bonusMalus);
+            case TERETNO -> List.of(zapremina, godina, bonusMalus, masa, nosivost);
+            case AUTOBUS -> List.of(zapremina, snaga, godina, masaAutobusa, mjestaAutobusa);
+        };
         boolean unosJeIspravan = true;
         for (TextField polje : obaveznaPolja) {
-            boolean neispravno = !jeCijeliBroj(polje.getText());
+            boolean neispravno = !jeCijeliBroj(polje.getText())
+                    || vrsta == VrstaVozila.AUTOBUS && cijeliBroj(polje) <= 0;
             oznaci(polje, neispravno);
             unosJeIspravan &= !neispravno;
         }
         oznaci(pogon, pogon.getValue() == null);
         unosJeIspravan &= pogon.getValue() != null;
-        if (!putnicko.isSelected()) {
+        if (vrsta == VrstaVozila.TERETNO) {
             oznaci(kategorija, kategorija.getValue() == null);
             unosJeIspravan &= kategorija.getValue() != null;
             boolean osovineNeispravne = osovine.getText() != null && !osovine.getText().isBlank()
@@ -135,23 +162,36 @@ public final class KalkulatorController {
             oznaci(osovine, osovineNeispravne);
             unosJeIspravan &= !osovineNeispravne;
         }
+        if (vrsta == VrstaVozila.AUTOBUS) {
+            oznaci(osovineAutobusa, osovineAutobusa.getValue() == null);
+            oznaci(razredAutobusa, razredAutobusa.getValue() == null);
+            unosJeIspravan &= osovineAutobusa.getValue() != null && razredAutobusa.getValue() != null;
+        }
         if (!unosJeIspravan) {
             prikaziPoruku("kalkulator.unos.greska", false);
             return;
         }
 
-        VrstaVozila vrsta = putnicko.isSelected() ? VrstaVozila.PUTNICKO : VrstaVozila.TERETNO;
         UlazKalkulatora ulaz = new UlazKalkulatora(
                 vrsta,
                 pogon.getValue(),
                 cijeliBroj(godina),
                 cijeliBroj(zapremina),
-                vrsta == VrstaVozila.PUTNICKO ? cijeliBroj(snaga) : null,
-                vrsta == VrstaVozila.TERETNO ? cijeliBroj(masa) : null,
+                vrsta != VrstaVozila.TERETNO ? cijeliBroj(snaga) : null,
+                switch (vrsta) {
+                    case PUTNICKO -> null;
+                    case TERETNO -> cijeliBroj(masa);
+                    case AUTOBUS -> cijeliBroj(masaAutobusa);
+                },
                 vrsta == VrstaVozila.TERETNO ? cijeliBroj(nosivost) : null,
-                vrsta == VrstaVozila.TERETNO && jeCijeliBroj(osovine.getText()) ? cijeliBroj(osovine) : null,
-                null,
-                cijeliBroj(bonusMalus),
+                switch (vrsta) {
+                    case PUTNICKO -> null;
+                    case TERETNO -> jeCijeliBroj(osovine.getText()) ? cijeliBroj(osovine) : null;
+                    case AUTOBUS -> osovineAutobusa.getValue();
+                },
+                vrsta == VrstaVozila.AUTOBUS ? cijeliBroj(mjestaAutobusa) : null,
+                vrsta == VrstaVozila.AUTOBUS ? cijeliBroj(razredAutobusa.getValue().substring(1))
+                        : cijeliBroj(bonusMalus),
                 oldtajmer.isSelected(),
                 PutarinaObracun.UKUPNO,
                 potvrdaVlasnistva.isSelected(),
@@ -163,15 +203,19 @@ public final class KalkulatorController {
     @FXML
     private void ocisti() {
         pogon.setValue(null);
-        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine)
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine, masaAutobusa, mjestaAutobusa)
                 .forEach(polje -> polje.clear());
         kategorija.setValue(null);
+        osovineAutobusa.setValue(null);
+        razredAutobusa.setValue(null);
+        oznaci(osovineAutobusa, false);
+        oznaci(razredAutobusa, false);
         oldtajmer.setSelected(false);
         potvrdaVlasnistva.setSelected(false);
         saobracajna.setSelected(false);
         tablice.setSelected(false);
         sakrijPoruku();
-        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine)
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine, masaAutobusa, mjestaAutobusa)
                 .forEach(polje -> oznaci(polje, false));
         oznaci(pogon, false);
         oznaci(kategorija, false);
@@ -212,6 +256,11 @@ public final class KalkulatorController {
         poruka.setManaged(false);
         naslovPregleda.setText(poruke.getString("kalkulator.pregled.prazno"));
         opisPregleda.setText(poruke.getString("kalkulator.pregled.opis"));
+    }
+
+    private void prikazi(Node polje, boolean vidljivo) {
+        polje.setVisible(vidljivo);
+        polje.setManaged(vidljivo);
     }
 
     private void poveziUnos(TextField polje) {
