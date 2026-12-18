@@ -5,7 +5,8 @@ import ba.sinbase.core.calc.KalkulatorRegistracije;
 import ba.sinbase.core.domain.RezultatKalkulacije;
 import ba.sinbase.core.domain.UlazKalkulatora;
 import ba.sinbase.core.ponude.PonudaService;
-import ba.sinbase.core.ponude.ZahtjevPonudeRegistracija;
+import ba.sinbase.core.ponude.ZahtjevPonude;
+import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.concurrent.Task;
@@ -43,7 +44,17 @@ public final class KalkulatorViewModel {
         }, priUspjehu, priGresci);
     }
 
-    public void sacuvajPonudu(ZahtjevPonudeRegistracija zahtjev, Path putanja,
+    public void izracunaj(UlazPromjeneVlasnistva ulaz, Consumer<RezultatKalkulacije> priUspjehu,
+                          Consumer<Throwable> priGresci) {
+        pokreni(new Task<RezultatKalkulacije>() {
+            @Override
+            protected RezultatKalkulacije call() {
+                return servis.izracunaj(ulaz);
+            }
+        }, priUspjehu, priGresci);
+    }
+
+    public void sacuvajPonudu(ZahtjevPonude zahtjev, Path putanja,
                              boolean zamijeni, Runnable priUspjehu, Consumer<Throwable> priGresci) {
         pokreni(new Task<Void>() {
             @Override
