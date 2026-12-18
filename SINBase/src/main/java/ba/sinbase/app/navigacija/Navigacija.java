@@ -1,9 +1,9 @@
 package ba.sinbase.app.navigacija;
 
 import ba.sinbase.app.pomocne.DijalogPotvrde;
-import ba.sinbase.app.view.EkranModulaController;
 import ba.sinbase.app.view.EvidencijaController;
 import ba.sinbase.app.view.GlavniMeniController;
+import ba.sinbase.app.view.KalkulatorController;
 import ba.sinbase.app.view.Obavijesti;
 import ba.sinbase.app.view.ObrasciController;
 import ba.sinbase.app.view.PostavkeController;
@@ -11,6 +11,7 @@ import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.EvidencijaViewModel;
 import ba.sinbase.app.viewmodel.ObavjestenjaViewModel;
 import ba.sinbase.app.viewmodel.ObrasciViewModel;
+import ba.sinbase.app.viewmodel.KalkulatorViewModel;
 import ba.sinbase.app.viewmodel.PostavkeViewModel;
 import ba.sinbase.app.viewmodel.RezervneKopijeViewModel;
 import javafx.fxml.FXMLLoader;
@@ -32,6 +33,7 @@ public final class Navigacija {
     private final ObavjestenjaViewModel obavjestenjaViewModel;
     private final EvidencijaViewModel evidencijaViewModel;
     private final ObrasciViewModel obrasciViewModel;
+    private final KalkulatorViewModel kalkulatorViewModel;
     private final ThemeManager themeManager;
     private final PostavkeViewModel postavkeViewModel;
     private final RezervneKopijeViewModel rezervneKopije;
@@ -46,6 +48,7 @@ public final class Navigacija {
             ObavjestenjaViewModel obavjestenjaViewModel,
             EvidencijaViewModel evidencijaViewModel,
             ObrasciViewModel obrasciViewModel,
+            KalkulatorViewModel kalkulatorViewModel,
             PostavkeViewModel postavkeViewModel,
             RezervneKopijeViewModel rezervneKopije,
             ThemeManager themeManager) {
@@ -55,6 +58,7 @@ public final class Navigacija {
         this.evidencijaViewModel =
                 Objects.requireNonNull(evidencijaViewModel, "evidencijaViewModel");
         this.obrasciViewModel = Objects.requireNonNull(obrasciViewModel, "obrasciViewModel");
+        this.kalkulatorViewModel = Objects.requireNonNull(kalkulatorViewModel, "kalkulatorViewModel");
         this.postavkeViewModel = Objects.requireNonNull(postavkeViewModel, "postavkeViewModel");
         this.rezervneKopije = Objects.requireNonNull(rezervneKopije, "rezervneKopije");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager");
@@ -71,7 +75,7 @@ public final class Navigacija {
                 case EVIDENCIJA -> ucitajEvidenciju();
                 case POSTAVKE -> ucitajPostavke();
                 case OBRASCI -> ucitajObrasce();
-                case KALKULATOR -> ucitajEkranModula();
+                case KALKULATOR -> ucitajKalkulator();
             };
             prikazi.put(ekran, prikaz);
         }
@@ -116,6 +120,7 @@ public final class Navigacija {
         return !rezervneKopije.zauzetoProperty().get()
                 && !postavkeViewModel.zauzetoProperty().get()
                 && !obrasciViewModel.zauzetoProperty().get()
+                && !kalkulatorViewModel.racunaProperty().get()
                 && dozvoliIzlazakIzEvidencije();
     }
 
@@ -180,15 +185,15 @@ public final class Navigacija {
         return ucitavac.load();
     }
 
-    private Parent ucitajEkranModula() throws IOException {
+    private Parent ucitajKalkulator() throws IOException {
         FXMLLoader ucitavac = new FXMLLoader(
-                Navigacija.class.getResource(PUTANJA_POGLEDA + "EkranModula.fxml"), poruke);
-        ucitavac.setControllerFactory(tip -> {
-            if (tip == EkranModulaController.class) {
-                return new EkranModulaController(this);
-            }
-            throw new IllegalStateException();
-        });
+                Navigacija.class.getResource(PUTANJA_POGLEDA + "KalkulatorView.fxml"), poruke);
+        ucitavac.setControllerFactory(tip -> new KalkulatorController(
+                kalkulatorViewModel,
+                themeManager,
+                poruke,
+                greska -> ba.sinbase.app.pomocne.ObradaGresaka.prikazi(
+                        greska, sadrzaj.getScene().getWindow(), null, themeManager)));
         return ucitavac.load();
     }
 

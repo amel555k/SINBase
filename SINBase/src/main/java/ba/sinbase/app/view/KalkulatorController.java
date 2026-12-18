@@ -1,0 +1,258 @@
+package ba.sinbase.app.view;
+
+import ba.sinbase.app.pomocne.DijalogPravilaKalkulatora;
+import ba.sinbase.app.tema.ThemeManager;
+import ba.sinbase.app.viewmodel.KalkulatorViewModel;
+import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.Pogon;
+import ba.sinbase.core.domain.PutarinaObracun;
+import ba.sinbase.core.domain.RezultatKalkulacije;
+import ba.sinbase.core.domain.UlazKalkulatora;
+import ba.sinbase.core.domain.VrstaVozila;
+import javafx.collections.FXCollections;
+import javafx.css.PseudoClass;
+import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.util.StringConverter;
+
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.function.Consumer;
+
+public final class KalkulatorController {
+    private static final PseudoClass NEISPRAVNO = PseudoClass.getPseudoClass("invalid");
+    private static final String KLJUC_NEPOTVRDJENIH_PRAVILA = "kalkulator.pravila.nepotvrdjena";
+
+    private final KalkulatorViewModel viewModel;
+    private final ThemeManager tema;
+    private final ResourceBundle poruke;
+    private final Consumer<Throwable> obradaGreske;
+
+    @FXML private ToggleGroup grupaVrste;
+    @FXML private ToggleButton putnicko;
+    @FXML private ToggleButton teretno;
+    @FXML private ComboBox<Pogon> pogon;
+    @FXML private TextField zapremina;
+    @FXML private TextField snaga;
+    @FXML private TextField godina;
+    @FXML private TextField bonusMalus;
+    @FXML private ComboBox<String> kategorija;
+    @FXML private TextField masa;
+    @FXML private TextField nosivost;
+    @FXML private TextField osovine;
+    @FXML private CheckBox oldtajmer;
+    @FXML private CheckBox potvrdaVlasnistva;
+    @FXML private CheckBox saobracajna;
+    @FXML private CheckBox tablice;
+    @FXML private Button dugmeIzracunaj;
+    @FXML private Button dugmeOcisti;
+    @FXML private VBox forma;
+    @FXML private VBox putnickaPolja;
+    @FXML private VBox teretnaPolja;
+    @FXML private Label poruka;
+    @FXML private Label naslovPregleda;
+    @FXML private Label opisPregleda;
+    @FXML private VBox rezultat;
+
+    public KalkulatorController(
+            KalkulatorViewModel viewModel,
+            ThemeManager tema,
+            ResourceBundle poruke,
+            Consumer<Throwable> obradaGreske) {
+        this.viewModel = viewModel;
+        this.tema = tema;
+        this.poruke = poruke;
+        this.obradaGreske = obradaGreske;
+    }
+
+    @FXML
+    private void initialize() {
+        dugmeIzracunaj.disableProperty().bind(viewModel.racunaProperty());
+        dugmeOcisti.disableProperty().bind(viewModel.racunaProperty());
+        forma.disableProperty().bind(viewModel.racunaProperty());
+        putnicko.setSelected(true);
+        pogon.setItems(FXCollections.observableArrayList(Pogon.values()));
+        pogon.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Pogon vrijednost) {
+                return vrijednost == null ? "" : poruke.getString("kalkulator.pogon." + vrijednost.name());
+            }
+
+            @Override
+            public Pogon fromString(String tekst) {
+                throw new UnsupportedOperationException();
+            }
+        });
+        kategorija.setItems(FXCollections.observableArrayList("N1", "N2", "N3"));
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine).forEach(this::poveziUnos);
+        pogon.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(pogon));
+        kategorija.valueProperty().addListener((prop, prije, poslije) -> ukloniGresku(kategorija));
+        grupaVrste.selectedToggleProperty().addListener((prop, prije, poslije) -> {
+            boolean putnickoVozilo = poslije == putnicko;
+            putnickaPolja.setVisible(putnickoVozilo);
+            putnickaPolja.setManaged(putnickoVozilo);
+            teretnaPolja.setVisible(!putnickoVozilo);
+            teretnaPolja.setManaged(!putnickoVozilo);
+            sakrijPoruku();
+        });
+        viewModel.racunaProperty().addListener((prop, prije, poslije) -> {
+            if (poslije) {
+                poruka.setText(poruke.getString("kalkulator.izracunavanje"));
+                poruka.getStyleClass().setAll("caption");
+                poruka.setVisible(true);
+                poruka.setManaged(true);
+            }
+        });
+    }
+
+    @FXML
+    private void izracunaj() {
+        sakrijPoruku();
+        List<TextField> obaveznaPolja = putnicko.isSelected()
+                ? List.of(zapremina, snaga, godina, bonusMalus)
+                : List.of(zapremina, godina, bonusMalus, masa, nosivost);
+        boolean unosJeIspravan = true;
+        for (TextField polje : obaveznaPolja) {
+            boolean neispravno = !jeCijeliBroj(polje.getText());
+            oznaci(polje, neispravno);
+            unosJeIspravan &= !neispravno;
+        }
+        oznaci(pogon, pogon.getValue() == null);
+        unosJeIspravan &= pogon.getValue() != null;
+        if (!putnicko.isSelected()) {
+            oznaci(kategorija, kategorija.getValue() == null);
+            unosJeIspravan &= kategorija.getValue() != null;
+            boolean osovineNeispravne = osovine.getText() != null && !osovine.getText().isBlank()
+                    && !jeCijeliBroj(osovine.getText());
+            oznaci(osovine, osovineNeispravne);
+            unosJeIspravan &= !osovineNeispravne;
+        }
+        if (!unosJeIspravan) {
+            prikaziPoruku("kalkulator.unos.greska", false);
+            return;
+        }
+
+        VrstaVozila vrsta = putnicko.isSelected() ? VrstaVozila.PUTNICKO : VrstaVozila.TERETNO;
+        UlazKalkulatora ulaz = new UlazKalkulatora(
+                vrsta,
+                pogon.getValue(),
+                cijeliBroj(godina),
+                cijeliBroj(zapremina),
+                vrsta == VrstaVozila.PUTNICKO ? cijeliBroj(snaga) : null,
+                vrsta == VrstaVozila.TERETNO ? cijeliBroj(masa) : null,
+                vrsta == VrstaVozila.TERETNO ? cijeliBroj(nosivost) : null,
+                vrsta == VrstaVozila.TERETNO && jeCijeliBroj(osovine.getText()) ? cijeliBroj(osovine) : null,
+                null,
+                cijeliBroj(bonusMalus),
+                oldtajmer.isSelected(),
+                PutarinaObracun.UKUPNO,
+                potvrdaVlasnistva.isSelected(),
+                saobracajna.isSelected(),
+                tablice.isSelected());
+        viewModel.izracunaj(ulaz, this::prikaziUspjeh, this::prikaziGresku);
+    }
+
+    @FXML
+    private void ocisti() {
+        pogon.setValue(null);
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine)
+                .forEach(polje -> polje.clear());
+        kategorija.setValue(null);
+        oldtajmer.setSelected(false);
+        potvrdaVlasnistva.setSelected(false);
+        saobracajna.setSelected(false);
+        tablice.setSelected(false);
+        sakrijPoruku();
+        List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine)
+                .forEach(polje -> oznaci(polje, false));
+        oznaci(pogon, false);
+        oznaci(kategorija, false);
+    }
+
+    private void prikaziUspjeh(RezultatKalkulacije ignorisaniRezultat) {
+        naslovPregleda.setText(poruke.getString("kalkulator.pregled.zavrsen"));
+        opisPregleda.setText(poruke.getString("kalkulator.pregled.zavrsen.opis"));
+        prikaziPoruku("kalkulator.izracun.uspio", true);
+    }
+
+    private void prikaziGresku(Throwable greska) {
+        if (greska instanceof PoslovnaGreska poslovna) {
+            if (KLJUC_NEPOTVRDJENIH_PRAVILA.equals(poslovna.kljucPoruke())) {
+                DijalogPravilaKalkulatora.prikazi(
+                        poruka.getScene().getWindow(), tema, poruke);
+                return;
+            }
+            poruka.setText(poslovna.porukaKorisniku());
+            poruka.getStyleClass().setAll("message-error");
+            poruka.setVisible(true);
+            poruka.setManaged(true);
+        } else {
+            obradaGreske.accept(greska);
+        }
+    }
+
+    private void prikaziPoruku(String kljuc, boolean uspjeh) {
+        poruka.setText(poruke.getString(kljuc));
+        poruka.getStyleClass().setAll(uspjeh ? "message-success" : "message-error");
+        poruka.setVisible(true);
+        poruka.setManaged(true);
+    }
+
+    private void sakrijPoruku() {
+        poruka.setText("");
+        poruka.setVisible(false);
+        poruka.setManaged(false);
+        naslovPregleda.setText(poruke.getString("kalkulator.pregled.prazno"));
+        opisPregleda.setText(poruke.getString("kalkulator.pregled.opis"));
+    }
+
+    private void poveziUnos(TextField polje) {
+        polje.textProperty().addListener((prop, prije, poslije) -> {
+            if (poslije == null || poslije.isBlank() || jeCijeliBroj(poslije)) {
+                polje.pseudoClassStateChanged(NEISPRAVNO, false);
+            }
+            sakrijPoruku();
+        });
+    }
+
+    private void oznaci(TextField polje, boolean neispravno) {
+        polje.pseudoClassStateChanged(NEISPRAVNO, neispravno);
+    }
+
+    private void oznaci(ComboBox<?> polje, boolean neispravno) {
+        polje.pseudoClassStateChanged(NEISPRAVNO, neispravno);
+    }
+
+    private void ukloniGresku(ComboBox<?> polje) {
+        polje.pseudoClassStateChanged(NEISPRAVNO, false);
+        sakrijPoruku();
+    }
+
+    private boolean jeCijeliBroj(String tekst) {
+        if (tekst == null || !tekst.strip().matches("[0-9]+")) {
+            return false;
+        }
+        try {
+            Integer.parseInt(tekst.strip());
+            return true;
+        } catch (NumberFormatException greska) {
+            return false;
+        }
+    }
+
+    private int cijeliBroj(TextField polje) {
+        return cijeliBroj(polje.getText());
+    }
+
+    private int cijeliBroj(String tekst) {
+        return Integer.parseInt(tekst.strip());
+    }
+}

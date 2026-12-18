@@ -717,7 +717,8 @@
 }
 
 .postavke-kartica,
-.obrasci-kartica {
+.obrasci-kartica,
+.kalkulator-card {
     -fx-padding: 24px;
     -fx-background-color: -sb-color-bg-surface;
     -fx-border-color: -sb-color-border-default;
@@ -801,4 +802,32 @@
 
 .obrasci-page {
     -fx-padding: 32px;
+}
+
+.kalkulator-page {
+    -fx-padding: 32px;
+}
+
+.vehicle-choice {
+    -fx-min-height: 54px;
+    -fx-alignment: center-left;
+    -fx-background-color: -sb-color-bg-surface;
+    -fx-border-color: -sb-color-border-default;
+    -fx-text-fill: -sb-color-text-secondary;
+}
+
+.vehicle-choice:focused {
+    -fx-border-color: -sb-color-focus-ring;
+    -fx-border-width: 2px;
+    -fx-border-insets: -2px;
+}
+
+.vehicle-choice:selected {
+    -fx-background-color: -sb-color-accent-soft;
+    -fx-border-color: -sb-color-accent-default;
+    -fx-text-fill: -sb-color-accent-default;
+}
+
+.vehicle-choice:selected:hover {
+    -fx-background-color: -sb-color-accent-soft;
 }
