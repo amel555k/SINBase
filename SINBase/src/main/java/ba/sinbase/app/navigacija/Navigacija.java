@@ -192,6 +192,7 @@ public final class Navigacija {
                 kalkulatorViewModel,
                 themeManager,
                 poruke,
+                obavijesti,
                 greska -> ba.sinbase.app.pomocne.ObradaGresaka.prikazi(
                         greska, sadrzaj.getScene().getWindow(), null, themeManager)));
         return ucitavac.load();

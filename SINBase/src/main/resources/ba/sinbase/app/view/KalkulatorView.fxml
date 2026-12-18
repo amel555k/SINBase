@@ -34,6 +34,8 @@
                 <Button fx:id="dugmeOcisti" text="%kalkulator.ocisti" styleClass="button-secondary" onAction="#ocisti"/>
                 <Button fx:id="dugmeIzracunaj" text="%kalkulator.izracunaj" styleClass="button-primary"
                         onAction="#izracunaj"/>
+                <Button fx:id="dugmeIspis" text="%kalkulator.ispis" styleClass="button-secondary"
+                        onAction="#ispis" disable="true"/>
             </HBox>
             <HBox spacing="24" alignment="TOP_LEFT">
                 <VBox fx:id="forma" spacing="20" styleClass="kalkulator-card" HBox.hgrow="ALWAYS">
@@ -132,11 +134,12 @@
                         </VBox>
                     </GridPane>
                 </VBox>
-                <VBox fx:id="rezultat" spacing="16" styleClass="kalkulator-card" prefWidth="432" minWidth="300">
+                <VBox spacing="16" styleClass="kalkulator-card" prefWidth="432" minWidth="300">
                     <Label text="%kalkulator.pregled" styleClass="title-h3"/>
                     <Label fx:id="naslovPregleda" text="%kalkulator.pregled.prazno" styleClass="section-title" wrapText="true"/>
                     <Label fx:id="opisPregleda" text="%kalkulator.pregled.opis" styleClass="text-secondary" wrapText="true"/>
                     <Label fx:id="poruka" wrapText="true" visible="false" managed="false" maxWidth="Infinity"/>
+                    <VBox fx:id="stavkeRezultata" spacing="8"/>
                 </VBox>
             </HBox>
         </VBox>

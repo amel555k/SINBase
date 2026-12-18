@@ -831,3 +831,34 @@
 .vehicle-choice:selected:hover {
     -fx-background-color: -sb-color-accent-soft;
 }
+
+.check-box {
+    -fx-text-fill: -sb-color-text-primary;
+}
+
+.check-box > .box {
+    -fx-background-color: -sb-color-bg-surface-alt;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: -sb-color-text-secondary;
+    -fx-border-radius: 4px;
+}
+
+.check-box:hover > .box {
+    -fx-border-color: -sb-color-accent-hover;
+}
+
+.check-box:focused > .box {
+    -fx-border-color: -sb-color-focus-ring;
+    -fx-border-width: 2px;
+    -fx-border-insets: -1px;
+}
+
+.check-box:selected > .box {
+    -fx-background-color: -sb-color-accent-default;
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: -sb-color-on-accent;
+    -fx-background-insets: 0;
+}

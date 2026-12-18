@@ -2,6 +2,7 @@ module sinbase.app {
     requires sinbase.core;
     requires sinbase.context;
     requires java.desktop;
+    requires java.prefs;
     requires javafx.controls;
     requires javafx.fxml;
 

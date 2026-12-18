@@ -138,7 +138,7 @@ public final class SinBaseApplication extends Application {
             });
             ObrasciViewModel obrasciViewModel = new ObrasciViewModel(
                     context.obrasci(), greska -> prikaziGresku(greska, stage));
-            KalkulatorViewModel kalkulatorViewModel = new KalkulatorViewModel(context.kalkulator());
+            KalkulatorViewModel kalkulatorViewModel = new KalkulatorViewModel(context.kalkulator(), context.ponude());
             navigacija = new Navigacija(poruke, obavjestenjaViewModel, evidencijaViewModel,
                     obrasciViewModel, kalkulatorViewModel, postavkeViewModel, rezervneKopije, themeManager);
             GlavniProzorViewModel viewModel = new GlavniProzorViewModel(

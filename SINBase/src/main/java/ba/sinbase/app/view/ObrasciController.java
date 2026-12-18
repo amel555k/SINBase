@@ -1,6 +1,7 @@
 package ba.sinbase.app.view;
 
 import ba.sinbase.app.pomocne.DijalogPotvrde;
+import ba.sinbase.app.pomocne.PdfOdrediste;
 import ba.sinbase.app.tema.ThemeManager;
 import ba.sinbase.app.viewmodel.ObrasciViewModel;
 import ba.sinbase.core.forms.PodaciIzjaveGubitakPolice;
@@ -154,6 +155,7 @@ public final class ObrasciController {
     @FXML
     private void sacuvajPdf() {
         FileChooser odabir = new FileChooser();
+        odabir.setInitialDirectory(PdfOdrediste.pocetniFolder());
         odabir.setTitle(poruke.getString("obrasci.pdf.sacuvaj"));
         odabir.getExtensionFilters().add(new FileChooser.ExtensionFilter(
                 poruke.getString("obrasci.pdf.datoteke"), "*.pdf"));
