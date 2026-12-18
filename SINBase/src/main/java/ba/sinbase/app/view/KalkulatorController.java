@@ -7,6 +7,11 @@ import ba.sinbase.app.pomocne.FormatiranjeNovca;
 import ba.sinbase.app.viewmodel.ObrasciViewModel;
 import ba.sinbase.core.domain.Stavka;
 import ba.sinbase.core.ponude.ZahtjevPonudeRegistracija;
+import ba.sinbase.core.ponude.ZahtjevPonude;
+import ba.sinbase.core.ponude.ZahtjevPonudePromjenaVlasnistva;
+import ba.sinbase.core.domain.Novac;
+import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
+import java.math.BigDecimal;
 import javafx.stage.FileChooser;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -82,7 +87,18 @@ public final class KalkulatorController {
     @FXML private Label opisPregleda;
     @FXML private VBox stavkeRezultata;
     @FXML private Button dugmeIspis;
-    private ZahtjevPonudeRegistracija ponuda;
+    @FXML private ToggleGroup grupaModa;
+    @FXML private ToggleButton registracija;
+    @FXML private ToggleButton promjenaVlasnistva;
+    @FXML private HBox izborVrste;
+    @FXML private GridPane poljaRegistracije;
+    @FXML private VBox poljaPromjene;
+    @FXML private Label naslovParametara;
+    @FXML private TextField opisVozila;
+    @FXML private TextField iznosPolise;
+    @FXML private CheckBox promjenaPotvrda;
+    @FXML private CheckBox promjenaTablice;
+    private ZahtjevPonude ponuda;
     private boolean zastario;
 
     public KalkulatorController(
@@ -144,12 +160,46 @@ public final class KalkulatorController {
         teretno.disableProperty().bind(viewModel.racunaProperty());
         List.of(oldtajmer, potvrdaVlasnistva, saobracajna, tablice).forEach(
                 polje -> polje.selectedProperty().addListener((prop, prije, poslije) -> unosPromijenjen()));
+        registracija.setSelected(true);
+        registracija.disableProperty().bind(viewModel.racunaProperty());
+        promjenaVlasnistva.disableProperty().bind(viewModel.racunaProperty());
+        grupaModa.selectedToggleProperty().addListener((prop, prije, poslije) -> {
+            if (poslije == null) {
+                grupaModa.selectToggle(prije);
+                return;
+            }
+            boolean promjena = poslije == promjenaVlasnistva;
+            prikazi(izborVrste, !promjena);
+            prikazi(poljaRegistracije, !promjena);
+            prikazi(poljaPromjene, promjena);
+            naslovParametara.setText(poruke.getString(promjena
+                    ? "kalkulator.promjena.dodatne" : "kalkulator.parametri"));
+            ukloniRezultat();
+        });
+        iznosPolise.textProperty().addListener((prop, prije, poslije) -> {
+            oznaci(iznosPolise, false);
+            unosPromijenjen();
+        });
+        opisVozila.textProperty().addListener((prop, prije, poslije) -> {
+            oznaci(opisVozila, false);
+            if (!zastario && ponuda instanceof ZahtjevPonudePromjenaVlasnistva promjena) {
+                ponuda = new ZahtjevPonudePromjenaVlasnistva(
+                        promjena.ulaz(), poslije.strip(), promjena.rezultat());
+                sakrijPoruku();
+            }
+        });
+        List.of(promjenaPotvrda, promjenaTablice).forEach(polje ->
+                polje.selectedProperty().addListener((prop, prije, poslije) -> unosPromijenjen()));
         viewModel.racunaProperty().addListener((prop, prije, poslije) -> osvjeziIspis());
     }
 
     @FXML
     private void izracunaj() {
         ukloniRezultat();
+        if (promjenaVlasnistva.isSelected()) {
+            izracunajPromjenu();
+            return;
+        }
         VrstaVozila vrsta = autobus.isSelected() ? VrstaVozila.AUTOBUS
                 : teretno.isSelected() ? VrstaVozila.TERETNO : VrstaVozila.PUTNICKO;
         List<TextField> obaveznaPolja = switch (vrsta) {
@@ -210,15 +260,53 @@ public final class KalkulatorController {
                 saobracajna.isSelected(),
                 tablice.isSelected());
         prikaziPoruku("kalkulator.izracunavanje", true);
-        viewModel.izracunaj(ulaz, rezultat -> prikaziRezultat(ulaz, rezultat), greska -> {
-            sakrijPoruku();
-            prikaziGresku(greska);
-        });
+        viewModel.izracunaj(ulaz, rezultat -> prikaziRezultat(
+                new ZahtjevPonudeRegistracija(ulaz, rezultat)), this::greskaIzracuna);
+    }
+
+    private void izracunajPromjenu() {
+        String opis = opisVozila.getText().strip();
+        String iznos = iznosPolise.getText().strip();
+        Novac polisa;
+        try {
+            if (!iznos.matches("[0-9]+([,.][0-9]{1,2})?")) {
+                throw new NumberFormatException();
+            }
+            polisa = new Novac(new BigDecimal(iznos.replace(',', '.')).movePointRight(2).longValueExact());
+        } catch (NumberFormatException | ArithmeticException greska) {
+            oznaci(iznosPolise, true);
+            prikaziPoruku("kalkulator.promjena.polisa.greska", false);
+            return;
+        }
+
+        var ulaz = new UlazPromjeneVlasnistva(promjenaPotvrda.isSelected(), promjenaTablice.isSelected(), polisa);
+        prikaziPoruku("kalkulator.izracunavanje", true);
+        viewModel.izracunaj(ulaz, rezultat -> prikaziRezultat(
+                new ZahtjevPonudePromjenaVlasnistva(ulaz, opis, rezultat)), this::greskaIzracuna);
+    }
+
+    private void greskaIzracuna(Throwable greska) {
+        sakrijPoruku();
+        if (promjenaVlasnistva.isSelected() && greska instanceof ArithmeticException) {
+            oznaci(iznosPolise, true);
+            prikaziPoruku("kalkulator.promjena.polisa.previsoka", false);
+            return;
+        }
+        prikaziGresku(greska);
     }
 
     @FXML
     private void ocisti() {
         ukloniRezultat();
+        if (promjenaVlasnistva.isSelected()) {
+            opisVozila.clear();
+            iznosPolise.clear();
+            promjenaPotvrda.setSelected(false);
+            promjenaTablice.setSelected(false);
+            oznaci(opisVozila, false);
+            oznaci(iznosPolise, false);
+            return;
+        }
         pogon.setValue(null);
         List.of(zapremina, snaga, godina, bonusMalus, masa, nosivost, osovine, masaAutobusa, mjestaAutobusa)
                 .forEach(polje -> polje.clear());
@@ -238,8 +326,9 @@ public final class KalkulatorController {
         oznaci(kategorija, false);
     }
 
-    private void prikaziRezultat(UlazKalkulatora ulaz, RezultatKalkulacije rezultat) {
-        ponuda = new ZahtjevPonudeRegistracija(ulaz, rezultat);
+    private void prikaziRezultat(ZahtjevPonude zahtjev) {
+        ponuda = zahtjev;
+        RezultatKalkulacije rezultat = zahtjev.rezultat();
         zastario = false;
         sakrijPoruku();
         naslovPregleda.setText(poruke.getString("kalkulator.ukupno")
@@ -271,11 +360,19 @@ public final class KalkulatorController {
         if (ponuda == null || zastario || viewModel.racunaProperty().get()) {
             return;
         }
+        if (ponuda instanceof ZahtjevPonudePromjenaVlasnistva promjena && promjena.opisVozila().isBlank()) {
+            oznaci(opisVozila, true);
+            opisVozila.requestFocus();
+            prikaziPoruku("kalkulator.promjena.opis.greska", false);
+            return;
+        }
         Window vlasnik = dugmeIspis.getScene().getWindow();
         FileChooser odabir = new FileChooser();
         odabir.setInitialDirectory(PdfOdrediste.pocetniFolder());
         odabir.setTitle(poruke.getString("kalkulator.ponuda.sacuvaj"));
-        odabir.setInitialFileName("ponuda-registracije-" + LocalDate.now() + ".pdf");
+        String naziv = ponuda instanceof ZahtjevPonudePromjenaVlasnistva
+                ? "ponuda-promjena-vlasnistva-" : "ponuda-registracije-";
+        odabir.setInitialFileName(naziv + LocalDate.now() + ".pdf");
         odabir.getExtensionFilters().add(new FileChooser.ExtensionFilter(
                 poruke.getString("obrasci.pdf.datoteke"), "*.pdf"));
         var datoteka = odabir.showSaveDialog(vlasnik);
@@ -328,20 +425,21 @@ public final class KalkulatorController {
                         poruka.getScene().getWindow(), tema, poruke);
                 return;
             }
-            poruka.setText(poslovna.porukaKorisniku());
-            poruka.getStyleClass().setAll("message-error");
-            poruka.setVisible(true);
-            poruka.setManaged(true);
+            prikaziTekstPoruke(poslovna.porukaKorisniku(), "message-error");
         } else {
             obradaGreske.accept(greska);
         }
     }
 
     private void prikaziPoruku(String kljuc, boolean uspjeh) {
-        poruka.setText(poruke.getString(kljuc));
-        poruka.getStyleClass().setAll(uspjeh ? "message-success" : "message-error");
-        poruka.setVisible(true);
-        poruka.setManaged(true);
+        prikaziTekstPoruke(poruke.getString(kljuc), uspjeh ? "message-success" : "message-error");
+    }
+
+    private void prikaziTekstPoruke(String tekst, String stil) {
+        poruka.setText(tekst);
+        poruka.getStyleClass().removeAll("message-success", "message-error");
+        poruka.getStyleClass().add(stil);
+        prikazi(poruka, true);
     }
 
     private void sakrijPoruku() {

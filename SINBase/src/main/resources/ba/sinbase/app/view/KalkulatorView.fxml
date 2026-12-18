@@ -20,9 +20,16 @@
         <VBox spacing="24" styleClass="kalkulator-page">
             <fx:define>
                 <ToggleGroup fx:id="grupaVrste"/>
+                <ToggleGroup fx:id="grupaModa"/>
             </fx:define>
             <Label text="%kalkulator.naslov" styleClass="title-h1"/>
-            <HBox spacing="16" styleClass="kalkulator-izbor">
+            <HBox spacing="16">
+                <ToggleButton fx:id="registracija" text="%kalkulator.mod.registracija"
+                              toggleGroup="$grupaModa" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ToggleButton fx:id="promjenaVlasnistva" text="%kalkulator.mod.promjena"
+                              toggleGroup="$grupaModa" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox fx:id="izborVrste" spacing="16" styleClass="kalkulator-izbor">
                 <ToggleButton fx:id="putnicko" text="%kalkulator.vrsta.putnicko"
                               toggleGroup="$grupaVrste" styleClass="vehicle-choice" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <ToggleButton fx:id="teretno" text="%kalkulator.vrsta.teretno"
@@ -39,8 +46,8 @@
             </HBox>
             <HBox spacing="24" alignment="TOP_LEFT">
                 <VBox fx:id="forma" spacing="20" styleClass="kalkulator-card" HBox.hgrow="ALWAYS">
-                    <Label text="%kalkulator.parametri" styleClass="title-h3"/>
-                    <GridPane hgap="16" vgap="16">
+                    <Label fx:id="naslovParametara" text="%kalkulator.parametri" styleClass="title-h3"/>
+                    <GridPane fx:id="poljaRegistracije" hgap="16" vgap="16">
                         <columnConstraints>
                             <ColumnConstraints percentWidth="50"/>
                             <ColumnConstraints percentWidth="50"/>
@@ -133,6 +140,18 @@
                             <CheckBox fx:id="tablice" text="%kalkulator.naknada.tablice"/>
                         </VBox>
                     </GridPane>
+                    <VBox fx:id="poljaPromjene" spacing="16" visible="false" managed="false">
+                        <CheckBox fx:id="promjenaPotvrda" text="%kalkulator.naknada.vlasnistvo"/>
+                        <CheckBox fx:id="promjenaTablice" text="%kalkulator.naknada.tablice"/>
+                        <VBox spacing="6">
+                            <Label text="%kalkulator.promjena.polisa" styleClass="body-strong"/>
+                            <TextField fx:id="iznosPolise" promptText="%kalkulator.promjena.polisa.prompt"/>
+                        </VBox>
+                        <VBox spacing="6">
+                            <Label text="%kalkulator.promjena.opis" styleClass="body-strong"/>
+                            <TextField fx:id="opisVozila"/>
+                        </VBox>
+                    </VBox>
                 </VBox>
                 <VBox spacing="16" styleClass="kalkulator-card" prefWidth="432" minWidth="300">
                     <Label text="%kalkulator.pregled" styleClass="title-h3"/>

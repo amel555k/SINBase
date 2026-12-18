@@ -445,11 +445,20 @@
     -fx-background-color: -sb-color-error-bg;
 }
 
-.message-success .label {
+Label.message-info,
+Label.message-warning,
+.message-info Label,
+.message-warning Label {
+    -fx-text-fill: -sb-color-text-primary;
+}
+
+Label.message-success,
+.message-success Label {
     -fx-text-fill: -sb-color-success-default;
 }
 
-.message-error .label {
+Label.message-error,
+.message-error Label {
     -fx-text-fill: -sb-color-error-default;
 }
 
