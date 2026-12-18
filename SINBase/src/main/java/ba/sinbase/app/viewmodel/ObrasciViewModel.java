@@ -1,5 +1,6 @@
 package ba.sinbase.app.viewmodel;
 
+import ba.sinbase.app.pomocne.PdfOdrediste;
 import ba.sinbase.core.domain.PoslovnaGreska;
 import ba.sinbase.core.forms.ObrasciService;
 import ba.sinbase.core.forms.PodaciObrasca;
@@ -65,6 +66,7 @@ public final class ObrasciViewModel {
             @Override
             protected Void call() throws IOException {
                 upisiPdf(putanja, pdf, zamijeni);
+                PdfOdrediste.zapamti(putanja);
                 return null;
             }
         }, rezultat -> priUspjehu.run(), greska -> priGresci.run());
