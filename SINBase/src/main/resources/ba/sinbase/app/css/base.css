@@ -451,7 +451,8 @@ Label.message-error,
     -fx-spacing: 8px;
 }
 
-.navigation-link {
+.navigation-link,
+.vehicle-choice {
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-background-insets: 0;
