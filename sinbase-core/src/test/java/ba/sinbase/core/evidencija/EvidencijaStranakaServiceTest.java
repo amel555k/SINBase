@@ -165,6 +165,15 @@ class EvidencijaStranakaServiceTest {
         }
 
         @Override
+        public List<Stranka> pronadjiSaIstekomRegistracije(LocalDate od, LocalDate doDatuma) {
+            return stranke.values().stream()
+                    .filter(stranka -> !stranka.krajRegistracije().isBefore(od)
+                            && !stranka.krajRegistracije().isAfter(doDatuma))
+                    .sorted(Comparator.comparing(Stranka::krajRegistracije))
+                    .toList();
+        }
+
+        @Override
         public List<Stranka> pretrazi(String izraz, SortiranjeStranaka sortiranje) {
             return pronadjiSve(sortiranje).stream()
                     .filter(stranka -> stranka.brojPolise().contains(izraz)

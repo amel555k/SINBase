@@ -15,9 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -211,6 +214,36 @@ class SqliteStrankaRepositoryTest {
     }
 
     @Test
+    void upozorenjaFiltrirajuPoRasponuDatumaKoristeciIndeks() throws SQLException {
+        repository.dodaj(strankaSaIstekom("POLISA-1", LocalDate.of(2026, 3, 15)));
+        repository.dodaj(strankaSaIstekom("POLISA-2", LocalDate.of(2026, 3, 20)));
+        repository.dodaj(strankaSaIstekom("POLISA-3", LocalDate.of(2026, 3, 21)));
+
+        assertThat(repository.pronadjiSaIstekomRegistracije(
+                        LocalDate.of(2026, 3, 15), LocalDate.of(2026, 3, 20)))
+                .extracting(Stranka::brojPolise)
+                .containsExactly("POLISA-1", "POLISA-2");
+
+        List<String> plan = new ArrayList<>();
+        try (Connection connection = database.otvoriVezu();
+             PreparedStatement statement = connection.prepareStatement("""
+                     EXPLAIN QUERY PLAN
+                     SELECT broj_polise FROM stranka
+                     WHERE kraj_registracije >= ? AND kraj_registracije <= ?
+                     ORDER BY kraj_registracije ASC, broj_polise COLLATE NOCASE ASC
+                     """)) {
+            statement.setString(1, "2026-03-15");
+            statement.setString(2, "2026-03-20");
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    plan.add(rows.getString("detail"));
+                }
+            }
+        }
+        assertThat(String.join("\n", plan)).contains("idx_stranka_kraj_registracije");
+    }
+
+    @Test
     void prihvataMaksimalneDuzinePoljaIOdbijaPredugaInepraznaObaveznaPolja() {
         String brojPolise = "P".repeat(30);
         Stranka maksimalna = new Stranka(
@@ -275,6 +308,12 @@ class SqliteStrankaRepositoryTest {
         return new Stranka(brojPolise, ime, prezime, telefon, OsiguravajucaKuca.EUROS,
                 VrstaVozilaStranke.PUTNICKO, "Skoda Fabia",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(12345), napomena);
+    }
+
+    private Stranka strankaSaIstekom(String brojPolise, LocalDate krajRegistracije) {
+        return new Stranka(brojPolise, "Ime", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2025, 3, 15),
+                krajRegistracije, new Novac(0), null);
     }
 
     private void dodajSiroviZapis(String brojPolise, int osiguravajucaKuca, String krajRegistracije)

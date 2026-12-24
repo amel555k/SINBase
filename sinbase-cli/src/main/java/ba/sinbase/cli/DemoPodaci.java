@@ -13,7 +13,8 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 final class DemoPodaci {
-    private static final int BROJ_STRANAKA = 30;
+    static final int ZADANI_BROJ_STRANAKA = 30;
+    static final int MAKSIMALNI_BROJ_STRANAKA = 20_000;
     private static final int[] DANI_DO_ISTEKA = {-5, 0, 5, 20, 21, 365};
     private static final String[] IMENA = {
             "Amira", "Čedomir", "Ćamil", "Šejla", "Đorđe",
@@ -28,22 +29,33 @@ final class DemoPodaci {
     }
 
     static List<Stranka> generisi(Clock clock) {
+        return generisi(clock, ZADANI_BROJ_STRANAKA);
+    }
+
+    static List<Stranka> generisi(Clock clock, int brojStranaka) {
         Objects.requireNonNull(clock);
+        if (brojStranaka < 1 || brojStranaka > MAKSIMALNI_BROJ_STRANAKA) {
+            throw new IllegalArgumentException(
+                    "Broj demo stranaka mora biti između 1 i " + MAKSIMALNI_BROJ_STRANAKA + ".");
+        }
         LocalDate danas = LocalDate.now(clock);
         OsiguravajucaKuca[] kuce = OsiguravajucaKuca.values();
         VrstaVozilaStranke[] vrste = VrstaVozilaStranke.values();
 
-        return IntStream.range(0, BROJ_STRANAKA)
-                .mapToObj(indeks -> napraviStranku(indeks, danas, kuce, vrste))
+        return IntStream.range(0, brojStranaka)
+                .mapToObj(indeks -> napraviStranku(indeks, brojStranaka, danas, kuce, vrste))
                 .toList();
     }
 
     private static Stranka napraviStranku(
-            int indeks, LocalDate danas, OsiguravajucaKuca[] kuce, VrstaVozilaStranke[] vrste) {
-        int daniDoIstek = DANI_DO_ISTEKA[indeks % DANI_DO_ISTEKA.length];
+            int indeks, int brojStranaka, LocalDate danas,
+            OsiguravajucaKuca[] kuce, VrstaVozilaStranke[] vrste) {
+        int daniDoIstek = indeks < DANI_DO_ISTEKA.length
+                ? DANI_DO_ISTEKA[indeks]
+                : Math.floorMod(indeks * 37, 1096) - 30;
         LocalDate krajRegistracije = danas.plusDays(daniDoIstek);
         LocalDate pocetakRegistracije = krajRegistracije.minusDays(365);
-        boolean najduzaPolja = indeks == BROJ_STRANAKA - 1;
+        boolean najduzaPolja = indeks == brojStranaka - 1;
         String brojPolise = najduzaPolja
                 ? "DEMO-POL-" + "X".repeat(21)
                 : String.format(Locale.ROOT, "DEMO-POL-%04d", indeks + 1);
