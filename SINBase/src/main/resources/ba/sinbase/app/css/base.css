@@ -452,6 +452,12 @@ Label.message-error,
 }
 
 .navigation-link {
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-background-insets: 0;
+}
+
+.navigation-link {
     -fx-min-width: 96px;
     -fx-min-height: 40px;
     -fx-padding: 10px 14px;
