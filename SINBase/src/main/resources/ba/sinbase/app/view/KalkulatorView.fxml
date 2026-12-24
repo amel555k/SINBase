@@ -153,12 +153,12 @@
                         </VBox>
                     </VBox>
                 </VBox>
-                <VBox spacing="16" styleClass="kalkulator-card" prefWidth="432" minWidth="300">
-                    <Label text="%kalkulator.pregled" styleClass="title-h3"/>
-                    <Label fx:id="naslovPregleda" text="%kalkulator.pregled.prazno" styleClass="section-title" wrapText="true"/>
+                <VBox spacing="16" styleClass="kalkulator-card" prefWidth="432" minWidth="300" maxHeight="-Infinity">
+                    <Label text="%kalkulator.pregled" styleClass="section-title"/>
+                    <Label fx:id="naslovPregleda" text="%kalkulator.pregled.prazno" styleClass="title-h3" wrapText="true"/>
                     <Label fx:id="opisPregleda" text="%kalkulator.pregled.opis" styleClass="text-secondary" wrapText="true"/>
                     <Label fx:id="poruka" wrapText="true" visible="false" managed="false" maxWidth="Infinity"/>
-                    <VBox fx:id="stavkeRezultata" spacing="8"/>
+                    <VBox fx:id="stavkeRezultata" spacing="8" visible="false" managed="false"/>
                 </VBox>
             </HBox>
         </VBox>

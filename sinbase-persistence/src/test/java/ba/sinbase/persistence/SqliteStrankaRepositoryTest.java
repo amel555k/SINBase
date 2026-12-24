@@ -15,13 +15,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 class SqliteStrankaRepositoryTest {
     @TempDir
@@ -147,6 +151,24 @@ class SqliteStrankaRepositoryTest {
     }
 
     @Test
+    void pretrazujeBosanskaSlovaBezRazlikeVelikihIMalihSlova() {
+        Stranka stranka = new Stranka(
+                "POLISA-DIJAKRITIKA", "Čedo", "Ćosić Šarić Đurić Žunić", "061 000 000",
+                OsiguravajucaKuca.EUROS, VrstaVozilaStranke.PUTNICKO, "Škoda",
+                LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(12345), "Napomena Ž");
+        repository.dodaj(stranka);
+
+        assertSoftly(softly -> {
+            for (String izraz : List.of("čedo", "ćosić", "ŠARIĆ", "đurić", "ŽUNIĆ", "ž")) {
+                softly.assertThat(repository.pretrazi(izraz, podrazumijevano()))
+                        .as("pretraga '%s' treba ignorisati razliku velikih i malih slova", izraz)
+                        .extracting(Stranka::brojPolise)
+                        .containsExactly("POLISA-DIJAKRITIKA");
+            }
+        });
+    }
+
+    @Test
     void pretragaTretiraLikeZnakoveKaoObicanTekst() {
         repository.dodaj(stranka("POL%1", "Amina", "Demo", null, null));
         repository.dodaj(stranka("POLX1", "Drugo", "Ime", null, null));
@@ -166,6 +188,101 @@ class SqliteStrankaRepositoryTest {
         List<Stranka> silazno = repository.pronadjiSve(new SortiranjeStranaka(
                 PoljeSortiranjaStranaka.IME, SmjerSortiranja.OPADAJUCE));
         assertThat(silazno).extracting(Stranka::ime).containsExactly("Zana", "Amina");
+    }
+
+    @Test
+    void sortiraPoSvakojKoloniURastucomIOpadajucemSmjeru() {
+        repository.dodaj(new Stranka(
+                "POLISA-Z", "Zoe", "Zec", "062", OsiguravajucaKuca.TRIGLAV,
+                VrstaVozilaStranke.PRIKOLICA, "Z-car",
+                LocalDate.of(2026, 2, 1), LocalDate.of(2027, 2, 1), new Novac(200), "Z-napomena"));
+        repository.dodaj(new Stranka(
+                "POLISA-A", "Amina", "A", "061", OsiguravajucaKuca.ASA,
+                VrstaVozilaStranke.PUTNICKO, "A-car",
+                LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(100), "A-napomena"));
+
+        for (PoljeSortiranjaStranaka polje : PoljeSortiranjaStranaka.values()) {
+            assertThat(repository.pronadjiSve(new SortiranjeStranaka(polje, SmjerSortiranja.RASTUCE)))
+                    .as("rastuce po %s", polje)
+                    .extracting(Stranka::brojPolise)
+                    .containsExactly("POLISA-A", "POLISA-Z");
+            assertThat(repository.pronadjiSve(new SortiranjeStranaka(polje, SmjerSortiranja.OPADAJUCE)))
+                    .as("opadajuce po %s", polje)
+                    .extracting(Stranka::brojPolise)
+                    .containsExactly("POLISA-Z", "POLISA-A");
+        }
+    }
+
+    @Test
+    void upozorenjaFiltrirajuPoRasponuDatumaKoristeciIndeks() throws SQLException {
+        repository.dodaj(strankaSaIstekom("POLISA-1", LocalDate.of(2026, 3, 15)));
+        repository.dodaj(strankaSaIstekom("POLISA-2", LocalDate.of(2026, 3, 20)));
+        repository.dodaj(strankaSaIstekom("POLISA-3", LocalDate.of(2026, 3, 21)));
+
+        assertThat(repository.pronadjiSaIstekomRegistracije(
+                        LocalDate.of(2026, 3, 15), LocalDate.of(2026, 3, 20)))
+                .extracting(Stranka::brojPolise)
+                .containsExactly("POLISA-1", "POLISA-2");
+
+        List<String> plan = new ArrayList<>();
+        try (Connection connection = database.otvoriVezu();
+             PreparedStatement statement = connection.prepareStatement("""
+                     EXPLAIN QUERY PLAN
+                     SELECT broj_polise FROM stranka
+                     WHERE kraj_registracije >= ? AND kraj_registracije <= ?
+                     ORDER BY kraj_registracije ASC, broj_polise COLLATE NOCASE ASC
+                     """)) {
+            statement.setString(1, "2026-03-15");
+            statement.setString(2, "2026-03-20");
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    plan.add(rows.getString("detail"));
+                }
+            }
+        }
+        assertThat(String.join("\n", plan)).contains("idx_stranka_kraj_registracije");
+    }
+
+    @Test
+    void prihvataMaksimalneDuzinePoljaIOdbijaPredugaInepraznaObaveznaPolja() {
+        String brojPolise = "P".repeat(30);
+        Stranka maksimalna = new Stranka(
+                brojPolise, "I".repeat(50), "P".repeat(60), "0".repeat(20),
+                OsiguravajucaKuca.EUROS, VrstaVozilaStranke.PUTNICKO, "V".repeat(255),
+                LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(0), "N".repeat(255));
+        repository.dodaj(maksimalna);
+        assertThat(repository.pronadji(brojPolise)).contains(maksimalna);
+
+        assertThatThrownBy(() -> new Stranka(
+                "P".repeat(31), "Ime", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2026, 1, 1),
+                LocalDate.of(2027, 1, 1), new Novac(0), null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.broj_polise_obavezan");
+        assertThatThrownBy(() -> new Stranka(
+                "POLISA", "I".repeat(51), "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2026, 1, 1),
+                LocalDate.of(2027, 1, 1), new Novac(0), null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.ime_obavezno");
+        assertThatThrownBy(() -> new Stranka(
+                "POLISA", "Ime", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "V".repeat(256), LocalDate.of(2026, 1, 1),
+                LocalDate.of(2027, 1, 1), new Novac(0), null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.ime_vozila_obavezno");
+        assertThatThrownBy(() -> new Stranka(
+                "POLISA", "Ime", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2026, 2, 1),
+                LocalDate.of(2026, 1, 1), new Novac(0), null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.neispravan_period_registracije");
+        assertThatThrownBy(() -> new Stranka(
+                "POLISA", " ", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2026, 1, 1),
+                LocalDate.of(2027, 1, 1), new Novac(0), null))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("evidencija.stranka.ime_obavezno");
     }
 
     @Test
@@ -191,6 +308,12 @@ class SqliteStrankaRepositoryTest {
         return new Stranka(brojPolise, ime, prezime, telefon, OsiguravajucaKuca.EUROS,
                 VrstaVozilaStranke.PUTNICKO, "Skoda Fabia",
                 LocalDate.of(2026, 1, 1), LocalDate.of(2027, 1, 1), new Novac(12345), napomena);
+    }
+
+    private Stranka strankaSaIstekom(String brojPolise, LocalDate krajRegistracije) {
+        return new Stranka(brojPolise, "Ime", "Prezime", null, OsiguravajucaKuca.EUROS,
+                VrstaVozilaStranke.PUTNICKO, "Vozilo", LocalDate.of(2025, 3, 15),
+                krajRegistracije, new Novac(0), null);
     }
 
     private void dodajSiroviZapis(String brojPolise, int osiguravajucaKuca, String krajRegistracije)

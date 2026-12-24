@@ -451,6 +451,13 @@ Label.message-error,
     -fx-spacing: 8px;
 }
 
+.navigation-link,
+.vehicle-choice {
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-background-insets: 0;
+}
+
 .navigation-link {
     -fx-min-width: 96px;
     -fx-min-height: 40px;
@@ -803,4 +810,18 @@ Label.message-error,
 .check-box:selected > .box > .mark {
     -fx-background-color: -sb-color-on-accent;
     -fx-background-insets: 0;
+}
+
+.postavke-naknade .vrati-naknadu {
+    -fx-min-height: 16px;
+    -fx-padding: 0;
+    -fx-font-size: 12px;
+    -fx-text-fill: -sb-color-accent-default;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.postavke-naknade .vrati-naknadu:hover,
+.postavke-naknade .vrati-naknadu:focused {
+    -fx-underline: true;
 }

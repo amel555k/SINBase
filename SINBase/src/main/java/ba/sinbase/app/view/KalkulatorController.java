@@ -343,6 +343,7 @@ public final class KalkulatorController {
         RezultatKalkulacije rezultat = zahtjev.rezultat();
         zastario = false;
         sakrijPoruku();
+        prikazi(stavkeRezultata, true);
         naslovPregleda.setText(poruke.getString("kalkulator.ukupno")
                 + " " + FormatiranjeNovca.formatiraj(rezultat.ukupno()));
         prikazi(opisPregleda, false);
@@ -424,6 +425,7 @@ public final class KalkulatorController {
         ponuda = null;
         zastario = false;
         stavkeRezultata.getChildren().clear();
+        prikazi(stavkeRezultata, false);
         naslovPregleda.setText(poruke.getString("kalkulator.pregled.prazno"));
         prikazi(opisPregleda, true);
         sakrijPoruku();

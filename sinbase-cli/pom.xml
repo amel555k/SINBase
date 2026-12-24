@@ -69,6 +69,15 @@
                             <mainClass>ba.sinbase.cli.DemoPodaciCli</mainClass>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>performanse-evidencije</id>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>ba.sinbase.cli.EvidencijaPerformanseCli</mainClass>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

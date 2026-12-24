@@ -63,6 +63,40 @@ class ObavjestenjaServiceTest {
                 .containsExactly("POLISA-8");
     }
 
+    @Test
+    void pragJedanI365DanaUkljucujeTacnuGranicuIstrankeBezTelefona() {
+        InMemoryStrankaRepository stranke = new InMemoryStrankaRepository();
+        stranke.dodaj(stranka("POLISA-JUCER", DANAS.minusDays(1)));
+        stranke.dodaj(stranka("POLISA-DANAS", DANAS));
+        stranke.dodaj(stranka("POLISA-1", DANAS.plusDays(1)));
+        stranke.dodaj(stranka("POLISA-2", DANAS.plusDays(2)));
+        stranke.dodaj(stranka("POLISA-365", DANAS.plusDays(365)));
+        stranke.dodaj(stranka("POLISA-366", DANAS.plusDays(366)));
+        InMemoryPostavkeRepository postavke =
+                new InMemoryPostavkeRepository(new Postavke(1, RezimPrikaza.DNEVNI));
+        ObavjestenjaService service = new ObavjestenjaService(stranke, postavke, CLOCK);
+
+        assertThat(service.pronadjiStrankeZaUpozorenje())
+                .extracting(Stranka::brojPolise)
+                .containsExactly("POLISA-DANAS", "POLISA-1");
+        assertThat(service.pronadjiStrankeZaUpozorenje().getFirst().brojTelefona()).isNull();
+
+        postavke.sacuvaj(new Postavke(365, RezimPrikaza.DNEVNI));
+        assertThat(service.pronadjiStrankeZaUpozorenje())
+                .extracting(Stranka::brojPolise)
+                .containsExactly("POLISA-DANAS", "POLISA-1", "POLISA-2", "POLISA-365");
+    }
+
+    @Test
+    void praznaEvidencijaNeVracaObavjestenja() {
+        ObavjestenjaService service = new ObavjestenjaService(
+                new InMemoryStrankaRepository(),
+                new InMemoryPostavkeRepository(new Postavke(20, RezimPrikaza.DNEVNI)),
+                CLOCK);
+
+        assertThat(service.pronadjiStrankeZaUpozorenje()).isEmpty();
+    }
+
     private static Stranka stranka(String brojPolise, LocalDate krajRegistracije) {
         return new Stranka(
                 brojPolise,
@@ -114,6 +148,15 @@ class ObavjestenjaServiceTest {
         @Override
         public List<Stranka> pronadjiSve(SortiranjeStranaka sortiranje) {
             return List.copyOf(stranke.values());
+        }
+
+        @Override
+        public List<Stranka> pronadjiSaIstekomRegistracije(LocalDate od, LocalDate doDatuma) {
+            return stranke.values().stream()
+                    .filter(stranka -> !stranka.krajRegistracije().isBefore(od)
+                            && !stranka.krajRegistracije().isAfter(doDatuma))
+                    .sorted(Comparator.comparing(Stranka::krajRegistracije))
+                    .toList();
         }
 
         @Override

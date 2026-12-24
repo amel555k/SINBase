@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko dizel, kubikaza 1001 cm3, prva vrijednost drugog razreda, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 1, 13, 16, 21; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2021,
+    "zapreminaCm3": 1001,
+    "snagaKw": 23,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 6000,
+    "putarina60Fening": 3600,
+    "putarina40Fening": 2400,
+    "zastitaOkolineFening": 1283,
+    "polisaFening": 34900,
+    "porezFening": 6000
+  },
+  "ocekivano": {
+    "putarina_60": 3600,
+    "putarina_40": 2400,
+    "zastita_okoline": 1283,
+    "fiksne": 18900,
+    "polisa": 34900,
+    "porez": 6000,
+    "ukupno": 67083
+  }
+}

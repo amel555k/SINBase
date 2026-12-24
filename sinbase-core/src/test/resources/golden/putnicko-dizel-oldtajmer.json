@@ -1,5 +1,6 @@
 {
   "opis": "Putnicko vozilo, dizel oldtajmer, 1800 cm3, 44 kW, proizvodnja 1995, P6",
+  "otvoreno": "Q3",
   "izvor": "Rucno izracunato iz docs/arhitektura/seed.sql i tabele 1, 14 (oldtajmer red), 16 i 21",
   "ulaz": {
     "vrsta": "PUTNICKO",

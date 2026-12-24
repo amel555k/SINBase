@@ -24,41 +24,39 @@
                            fitHeight="32.0" fitWidth="118.0"
                            preserveRatio="true" smooth="true"/>
             </HBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <HBox alignment="CENTER_RIGHT" spacing="24.0">
-                <HBox spacing="8.0" styleClass="navigation-links">
-                    <ToggleButton text="%meni.navigacija.glavniMeni"
-                                  userData="GLAVNI_MENI"
-                                  toggleGroup="$navigacionaGrupa"
-                                  styleClass="navigation-link"
-                                  onAction="#otvoriEkran"/>
-                    <ToggleButton text="%meni.navigacija.evidencija"
-                                  userData="EVIDENCIJA"
-                                  toggleGroup="$navigacionaGrupa"
-                                  styleClass="navigation-link"
-                                  onAction="#otvoriEkran"/>
-                    <ToggleButton text="%meni.navigacija.postavke"
-                                  userData="POSTAVKE"
-                                  toggleGroup="$navigacionaGrupa"
-                                  styleClass="navigation-link"
-                                  onAction="#otvoriEkran"/>
-                    <ToggleButton text="%meni.navigacija.obrasci"
-                                  userData="OBRASCI"
-                                  toggleGroup="$navigacionaGrupa"
-                                  styleClass="navigation-link"
-                                  onAction="#otvoriEkran"/>
-                    <ToggleButton text="%meni.navigacija.kalkulator"
-                                  userData="KALKULATOR"
-                                  toggleGroup="$navigacionaGrupa"
-                                  styleClass="navigation-link"
-                                  onAction="#otvoriEkran"/>
-                </HBox>
-                <Button fx:id="promjenaRezim" styleClass="prekidac-rezima" onAction="#promijeniRezim">
-                    <graphic>
-                        <Region styleClass="ikona-rezima"/>
-                    </graphic>
-                </Button>
+            <HBox spacing="8.0" styleClass="navigation-links">
+                <ToggleButton text="%meni.navigacija.glavniMeni"
+                              userData="GLAVNI_MENI"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.evidencija"
+                              userData="EVIDENCIJA"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.obrasci"
+                              userData="OBRASCI"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.kalkulator"
+                              userData="KALKULATOR"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
+                <ToggleButton text="%meni.navigacija.postavke"
+                              userData="POSTAVKE"
+                              toggleGroup="$navigacionaGrupa"
+                              styleClass="navigation-link"
+                              onAction="#otvoriEkran"/>
             </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="promjenaRezim" styleClass="prekidac-rezima" onAction="#promijeniRezim">
+                <graphic>
+                    <Region styleClass="ikona-rezima"/>
+                </graphic>
+            </Button>
         </HBox>
     </top>
     <center>

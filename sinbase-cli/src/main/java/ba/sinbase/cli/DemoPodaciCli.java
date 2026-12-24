@@ -4,9 +4,9 @@ import ba.sinbase.context.SinBaseContext;
 import ba.sinbase.context.SinBaseContextException;
 import ba.sinbase.core.domain.PoljeSortiranjaStranaka;
 import ba.sinbase.core.domain.PoslovnaGreska;
+import ba.sinbase.core.domain.PromjenaEvidencije;
 import ba.sinbase.core.domain.SmjerSortiranja;
 import ba.sinbase.core.domain.SortiranjeStranaka;
-import ba.sinbase.core.domain.Stranka;
 import ba.sinbase.persistence.DatabaseGreska;
 
 import java.nio.file.Path;
@@ -18,10 +18,11 @@ public final class DemoPodaciCli {
 
     public static void main(String[] args) {
         try {
-            Path putanjaBaze = procitajPutanju(args);
-            popuni(putanjaBaze, Clock.systemDefaultZone());
-            System.out.println("Demo evidencija je popunjena sa 30 izmišljenih stranaka: "
-                    + putanjaBaze.toAbsolutePath().normalize());
+            Opcije opcije = procitajOpcije(args);
+            popuni(opcije.putanjaBaze(), Clock.systemDefaultZone(), opcije.brojStranaka());
+            System.out.println("Demo evidencija je popunjena sa " + opcije.brojStranaka()
+                    + " izmišljenih stranaka: "
+                    + opcije.putanjaBaze().toAbsolutePath().normalize());
         } catch (IllegalArgumentException | IllegalStateException | PoslovnaGreska
                  | DatabaseGreska | SinBaseContextException exception) {
             System.err.println("Demo podaci nisu kreirani: " + exception.getMessage());
@@ -30,6 +31,10 @@ public final class DemoPodaciCli {
     }
 
     static void popuni(Path putanjaBaze, Clock clock) {
+        popuni(putanjaBaze, clock, DemoPodaci.ZADANI_BROJ_STRANAKA);
+    }
+
+    static void popuni(Path putanjaBaze, Clock clock, int brojStranaka) {
         try (SinBaseContext context = SinBaseContext.otvori(putanjaBaze, clock)) {
             SortiranjeStranaka sortiranje = new SortiranjeStranaka(
                     PoljeSortiranjaStranaka.BROJ_POLISE, SmjerSortiranja.RASTUCE);
@@ -37,18 +42,38 @@ public final class DemoPodaciCli {
                 throw new IllegalStateException(
                         "Demo generator traži praznu evidenciju; postojeći podaci nisu izmijenjeni.");
             }
-            for (Stranka stranka : DemoPodaci.generisi(clock)) {
-                context.evidencija().dodaj(stranka);
-            }
+            context.evidencija().sacuvajPromjene(DemoPodaci.generisi(clock, brojStranaka).stream()
+                    .map(stranka -> new PromjenaEvidencije(null, stranka))
+                    .toList());
         }
     }
 
-    private static Path procitajPutanju(String[] args) {
-        if (args.length != 1 || !args[0].startsWith("--baza=")
-                || args[0].substring("--baza=".length()).isBlank()) {
-            throw new IllegalArgumentException(
-                    "Upotreba: --baza=putanja/do/demo-baze.db (obavezna, odvojena od produkcijske baze)");
+    private static Opcije procitajOpcije(String[] args) {
+        Path putanjaBaze = null;
+        int brojStranaka = DemoPodaci.ZADANI_BROJ_STRANAKA;
+        for (String argument : args) {
+            if (argument.startsWith("--baza=") && !argument.substring("--baza=".length()).isBlank()) {
+                putanjaBaze = Path.of(argument.substring("--baza=".length()));
+            } else if (argument.startsWith("--broj=")) {
+                brojStranaka = Integer.parseInt(argument.substring("--broj=".length()));
+            } else {
+                throw new IllegalArgumentException(upotreba());
+            }
         }
-        return Path.of(args[0].substring("--baza=".length()));
+        if (putanjaBaze == null || !brojJePodrzan(brojStranaka)) {
+            throw new IllegalArgumentException(upotreba());
+        }
+        return new Opcije(putanjaBaze, brojStranaka);
+    }
+
+    private static boolean brojJePodrzan(int brojStranaka) {
+        return brojStranaka == 30 || brojStranaka == 5_000 || brojStranaka == 20_000;
+    }
+
+    private static String upotreba() {
+        return "Upotreba: --baza=putanja/do/demo-baze.db [--broj=30|5000|20000]";
+    }
+
+    private record Opcije(Path putanjaBaze, int brojStranaka) {
     }
 }
