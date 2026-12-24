@@ -190,18 +190,16 @@ public final class PostavkeController {
             Label prazno = new Label(poruke.getString("postavke.naknade.prazno"));
             prazno.getStyleClass().add("text-secondary");
             prazno.setWrapText(true);
-            tabelaNaknada.add(prazno, 0, 0, 4, 1);
+            tabelaNaknada.add(prazno, 0, 0, 3, 1);
             return;
         }
-        dodajZaglavlje("postavke.naknade.naziv", 0);
-        dodajZaglavlje("postavke.naknade.iznos", 1);
-        dodajZaglavlje("postavke.naknade.zadano", 2);
-        dodajZaglavlje("postavke.naknade.akcija", 3);
-        int indeks = 1;
+        int indeks = 0;
+        int brojNaknada = viewModel.naknadeProperty().size();
         for (RedNaknade red : viewModel.naknadeProperty()) {
             TextField iznos = new TextField();
             iznos.textProperty().bindBidirectional(red.unosProperty());
-            Label naziv = new Label(red.naziv());
+            Label naziv = new Label(red.naziv() + " *");
+            naziv.getStyleClass().add("body-strong");
             naziv.setWrapText(true);
             naziv.setLabelFor(iznos);
             Label greska = new Label();
@@ -209,11 +207,14 @@ public final class PostavkeController {
             greska.getStyleClass().add("validation-message");
             poveziValidaciju(iznos, greska, red.neispravnoProperty(), "postavke.naknade.iznos.greska");
 
-            Label zadaniIznos = new Label(PostavkeViewModel.formatirajIznos(red.zadaniIznos()));
-            zadaniIznos.getStyleClass().add("text-secondary");
-            Button vrati = new Button(poruke.getString("postavke.naknade.vrati"));
-            vrati.getStyleClass().add("button-secondary");
-            vrati.setMaxWidth(Double.MAX_VALUE);
+            String zadano = PostavkeViewModel.formatirajIznos(red.zadaniIznos());
+            Label jedinica = new Label(poruke.getString("postavke.naknade.polje"));
+            jedinica.getStyleClass().add("caption");
+            Button vrati = new Button(poruke.getString("postavke.naknade.vrati") + " (" + zadano + " KM)");
+            vrati.getStyleClass().add("vrati-naknadu");
+            vrati.setWrapText(true);
+            veziVidljivost(vrati, red.unosProperty().isNotEqualTo(zadano));
+            veziVidljivost(jedinica, vrati.visibleProperty().not());
             vrati.setOnAction(dogadaj -> {
                 if (DijalogPotvrde.prikazi(sadrzaj.getScene().getWindow(), tema, poruke,
                         "postavke.naknade.vrati.naslov", "postavke.naknade.vrati.opis",
@@ -222,16 +223,13 @@ public final class PostavkeController {
                     obavijesti.informacija(poruke.getString("postavke.naknade.vracena"));
                 }
             });
-            VBox unos = new VBox(4, iznos, greska);
-            tabelaNaknada.addRow(indeks++, naziv, unos, zadaniIznos, vrati);
+            VBox unos = new VBox(8, naziv, iznos, greska, jedinica, vrati);
+            GridPane.setValignment(unos, javafx.geometry.VPos.BOTTOM);
+            int raspon = indeks == brojNaknada - 1 && indeks % 3 == 0 ? 3 : 1;
+            tabelaNaknada.add(unos, indeks % 3, indeks / 3, raspon, 1);
+            indeks++;
         }
-        tabelaNaknada.add(vratiSve, 3, indeks);
-    }
-
-    private void dodajZaglavlje(String kljuc, int kolona) {
-        Label zaglavlje = new Label(poruke.getString(kljuc));
-        zaglavlje.getStyleClass().add("body-strong");
-        tabelaNaknada.add(zaglavlje, kolona, 0);
+        tabelaNaknada.add(vratiSve, 2, (brojNaknada + 2) / 3);
     }
 
     private void poveziValidaciju(TextField polje, Label greska, ObservableBooleanValue neispravno,

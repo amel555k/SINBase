@@ -37,13 +37,13 @@
                     <ColumnConstraints percentWidth="35"/>
                 </columnConstraints>
                 <VBox fx:id="naknadeKartica" spacing="16" styleClass="postavke-kartica" GridPane.valignment="TOP">
-                    <Label text="%postavke.naknade.naslov" styleClass="title-h3"/>
-                    <GridPane fx:id="tabelaNaknada" hgap="12" vgap="10" styleClass="postavke-naknade">
+                    <Label text="%postavke.naknade.naslov" styleClass="section-title"/>
+                    <Label text="%postavke.naknade.jedinica" styleClass="caption"/>
+                    <GridPane fx:id="tabelaNaknada" hgap="16" vgap="20" styleClass="postavke-naknade">
                         <columnConstraints>
-                            <ColumnConstraints hgrow="ALWAYS" minWidth="110"/>
-                            <ColumnConstraints minWidth="90" prefWidth="105"/>
-                            <ColumnConstraints minWidth="75" prefWidth="95"/>
-                            <ColumnConstraints/>
+                            <ColumnConstraints percentWidth="33.333"/>
+                            <ColumnConstraints percentWidth="33.333"/>
+                            <ColumnConstraints percentWidth="33.334"/>
                         </columnConstraints>
                         <fx:define>
                             <Button fx:id="vratiSve" text="%postavke.naknade.vratiSve"
