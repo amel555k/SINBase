@@ -810,3 +810,17 @@ Label.message-error,
     -fx-background-color: -sb-color-on-accent;
     -fx-background-insets: 0;
 }
+
+.postavke-naknade .vrati-naknadu {
+    -fx-min-height: 16px;
+    -fx-padding: 0;
+    -fx-font-size: 12px;
+    -fx-text-fill: -sb-color-accent-default;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.postavke-naknade .vrati-naknadu:hover,
+.postavke-naknade .vrati-naknadu:focused {
+    -fx-underline: true;
+}
