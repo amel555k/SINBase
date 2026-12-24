@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -129,6 +130,30 @@ public final class SqliteStrankaRepository implements StrankaRepository {
     public List<Stranka> pronadjiSve(SortiranjeStranaka sortiranje) {
         Objects.requireNonNull(sortiranje);
         return pronadjiPoUpitu(null, sortiranje);
+    }
+
+    @Override
+    public List<Stranka> pronadjiSaIstekomRegistracije(LocalDate od, LocalDate doDatuma) {
+        Objects.requireNonNull(od);
+        Objects.requireNonNull(doDatuma);
+        return izvrsi(connection -> {
+            String sql = "SELECT " + KOLONE + """
+                    FROM stranka
+                    WHERE kraj_registracije >= ? AND kraj_registracije <= ?
+                    ORDER BY kraj_registracije ASC, broj_polise COLLATE NOCASE ASC
+                    """;
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, od.toString());
+                statement.setString(2, doDatuma.toString());
+                try (ResultSet redovi = statement.executeQuery()) {
+                    List<Stranka> stranke = new ArrayList<>();
+                    while (redovi.next()) {
+                        stranke.add(StrankaMapper.izReda(redovi));
+                    }
+                    return List.copyOf(stranke);
+                }
+            }
+        });
     }
 
     @Override
