@@ -13,8 +13,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -152,32 +154,38 @@ public final class SqliteStrankaRepository implements StrankaRepository {
 
     private List<Stranka> pronadjiPoUpitu(String izraz, SortiranjeStranaka sortiranje) {
         return izvrsi(connection -> {
-            boolean pretraga = izraz != null;
+            String trazeniTekst = izraz == null ? null : normalizujZaPretragu(izraz);
             String sql = "SELECT " + KOLONE + " FROM stranka"
-                    + (pretraga ? """
-                             WHERE broj_polise LIKE ? ESCAPE '!'
-                               OR ime LIKE ? ESCAPE '!'
-                               OR prezime LIKE ? ESCAPE '!'
-                            """ : "")
                     + " ORDER BY " + kolona(sortiranje.polje())
                     + smjer(sortiranje.smjer())
                     + ", broj_polise COLLATE NOCASE ASC";
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                if (pretraga) {
-                    String obrazac = "%" + escapeLike(izraz) + "%";
-                    statement.setString(1, obrazac);
-                    statement.setString(2, obrazac);
-                    statement.setString(3, obrazac);
-                }
                 try (ResultSet redovi = statement.executeQuery()) {
                     List<Stranka> stranke = new ArrayList<>();
                     while (redovi.next()) {
-                        stranke.add(StrankaMapper.izReda(redovi));
+                        Stranka stranka = StrankaMapper.izReda(redovi);
+                        if (trazeniTekst == null || odgovaraPretrazi(stranka, trazeniTekst)) {
+                            stranke.add(stranka);
+                        }
                     }
                     return List.copyOf(stranke);
                 }
             }
         });
+    }
+
+    private boolean odgovaraPretrazi(Stranka stranka, String trazeniTekst) {
+        return sadrziBezRazlikeVelikihIMalihSlova(stranka.brojPolise(), trazeniTekst)
+                || sadrziBezRazlikeVelikihIMalihSlova(stranka.ime(), trazeniTekst)
+                || sadrziBezRazlikeVelikihIMalihSlova(stranka.prezime(), trazeniTekst);
+    }
+
+    private boolean sadrziBezRazlikeVelikihIMalihSlova(String tekst, String trazeniTekst) {
+        return normalizujZaPretragu(tekst).contains(trazeniTekst);
+    }
+
+    private String normalizujZaPretragu(String tekst) {
+        return Normalizer.normalize(tekst, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
     }
 
     private void bind(PreparedStatement statement, Stranka stranka, int pocetniParametar)
@@ -222,10 +230,6 @@ public final class SqliteStrankaRepository implements StrankaRepository {
 
     private String smjer(SmjerSortiranja smjer) {
         return smjer == SmjerSortiranja.RASTUCE ? " ASC" : " DESC";
-    }
-
-    private String escapeLike(String izraz) {
-        return izraz.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 
     private <T> T izvrsi(SqlFunction<Connection, T> upit) {
