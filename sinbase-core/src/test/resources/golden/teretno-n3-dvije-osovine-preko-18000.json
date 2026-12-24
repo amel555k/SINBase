@@ -1,0 +1,35 @@
+{
+  "opis": "Teretno N3 dizel, dvije osovine i masa preko 18000 kg, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 6, 18, 19; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "TERETNO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 1800,
+    "masa": 18001,
+    "nosivost": 16000,
+    "osovine": 2,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 6,
+    "putarinaUkupnoFening": 60000,
+    "putarina60Fening": 36000,
+    "putarina40Fening": 24000,
+    "zastitaOkolineFening": 8550,
+    "polisaFening": 344000
+  },
+  "ocekivano": {
+    "putarina_60": 36000,
+    "putarina_40": 24000,
+    "zastita_okoline": 8550,
+    "fiksne": 19600,
+    "polisa": 344000,
+    "ukupno": 432150
+  }
+}

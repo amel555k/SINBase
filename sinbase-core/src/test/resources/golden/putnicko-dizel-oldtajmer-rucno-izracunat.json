@@ -1,0 +1,37 @@
+{
+  "opis": "Putnicko dizel, 1397 cm3 i oldtimer oznaka, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 1, 13, 16, 21; docs/constants/FiksneNaknade.txt",
+  "napomena": "SRS-Q3: red za oldtimere je nerazrijesena poslovna pretpostavka.",
+  "otvoreno": "Q3",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 1990,
+    "zapreminaCm3": 1397,
+    "snagaKw": 44,
+    "razred": 6,
+    "oldtajmer": true,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 6000,
+    "putarina60Fening": 3600,
+    "putarina40Fening": 2400,
+    "zastitaOkolineFening": 143,
+    "polisaFening": 42100,
+    "porezFening": 3000
+  },
+  "ocekivano": {
+    "putarina_60": 3600,
+    "putarina_40": 2400,
+    "zastita_okoline": 143,
+    "fiksne": 18900,
+    "polisa": 42100,
+    "porez": 3000,
+    "ukupno": 70143
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "opis": "Putnicko dizel, starost 32 godine bez oldtimer oznake",
+  "otvoreno": "Q3",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 1, 13, 16, 21; docs/constants/FiksneNaknade.txt",
+  "napomena": "SRS-Q3: ocekivani red preko 30 bez oldtimer oznake je trenutno implementirana pretpostavka.",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 1994,
+    "zapreminaCm3": 1000,
+    "snagaKw": 22,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 4800,
+    "putarina60Fening": 2880,
+    "putarina40Fening": 1920,
+    "zastitaOkolineFening": 2280,
+    "polisaFening": 24400,
+    "porezFening": 3000
+  },
+  "ocekivano": {
+    "putarina_60": 2880,
+    "putarina_40": 1920,
+    "zastita_okoline": 2280,
+    "fiksne": 18900,
+    "polisa": 24400,
+    "porez": 3000,
+    "ukupno": 53380
+  }
+}
