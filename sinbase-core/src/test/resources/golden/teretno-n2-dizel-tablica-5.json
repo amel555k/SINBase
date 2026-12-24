@@ -1,0 +1,34 @@
+{
+  "opis": "Teretno N2 dizel, 5001 kg NDM, 6000 kg nosivosti, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 5, 18, 19; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "TERETNO",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 1800,
+    "masa": 5001,
+    "nosivost": 6000,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 5,
+    "putarinaUkupnoFening": 14010,
+    "putarina60Fening": 8406,
+    "putarina40Fening": 5604,
+    "zastitaOkolineFening": 8550,
+    "polisaFening": 140000
+  },
+  "ocekivano": {
+    "putarina_60": 8406,
+    "putarina_40": 5604,
+    "zastita_okoline": 8550,
+    "fiksne": 19600,
+    "polisa": 140000,
+    "ukupno": 182160
+  }
+}

@@ -12,6 +12,7 @@ import ba.sinbase.core.domain.UlazKalkulatora;
 import ba.sinbase.core.domain.UlazPromjeneVlasnistva;
 import ba.sinbase.core.domain.VrstaVozila;
 import ba.sinbase.core.port.TarifeRepository;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -40,6 +41,8 @@ class GoldenCalculatorTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("goldenPrimjeri")
     void izracunavaSveKomponenteIzGoldenPrimjera(String naziv, Map<String, String> primjer) {
+        Assumptions.assumeFalse(primjer.containsKey("otvoreno"),
+                "SRS pitanje " + primjer.get("otvoreno") + " jos nije razrijeseno");
         KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
                 new PrimjerTarife(primjer), Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
                 new PutarinaStrategija(PutarinaObracun.valueOf(
@@ -120,6 +123,113 @@ class GoldenCalculatorTest {
         assertThatThrownBy(() -> kalkulator.izracunaj((UlazPromjeneVlasnistva) null))
                 .isInstanceOf(PoslovnaGreska.class)
                 .hasMessage("kalkulator.unos.obavezan");
+    }
+
+    @Test
+    void nulaINegativneVrijednostiNumerickihUlazaSeOdbijaju() {
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, 0, null, null,
+                null, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 0, 2020, 22, null,
+                null, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, -1, 2020, 22, null,
+                null, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, 2020, -1, null,
+                null, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.TERETNO, Pogon.DIZEL, 1800, 2020, null, -1,
+                1, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.TERETNO, Pogon.DIZEL, 1800, 2020, null, 0,
+                1, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.TERETNO, Pogon.DIZEL, 1800, 2020, null, 3500,
+                -1, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.TERETNO, Pogon.DIZEL, 1800, 2020, null, 3500,
+                0, null, 6, false));
+        assertNeispravan(ulaz(VrstaVozila.AUTOBUS, Pogon.DIZEL, 1800, 2020, null, 5000,
+                null, -1, 15, false));
+        assertNeispravan(ulaz(VrstaVozila.AUTOBUS, Pogon.DIZEL, 1800, 2020, null, 5000,
+                null, 1, 15, false));
+        assertNeispravan(ulaz(VrstaVozila.AUTOBUS, Pogon.DIZEL, 1800, 2020, null, 5000,
+                null, 2, -1, false));
+        assertNeispravan(ulaz(VrstaVozila.AUTOBUS, Pogon.DIZEL, 1800, 2020, null, 5000,
+                null, 2, 0, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, 2020, 22, null,
+                null, null, 14, true));
+    }
+
+    @Test
+    void starostIrazredPremijeOstajuUnutarDozvoljenihGranica() {
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, 1929, 22, null,
+                null, null, 1, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, -1, 22, null,
+                null, null, 1, false));
+        assertNeispravan(ulaz(VrstaVozila.PUTNICKO, Pogon.DIZEL, 1000, 2027, 22, null,
+                null, null, 1, false));
+        assertNeispravan(ulazSaRazredom(1000, 2020, 22, 0, false));
+        assertNeispravan(ulazSaRazredom(1000, 2020, 22, 15, false));
+    }
+
+    @Test
+    void prihvataMinimalnuIGornjuGodinuIrazredePremije() {
+        for (int godina : List.of(1930, 2026)) {
+            for (int razred : List.of(1, 14)) {
+                KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
+                        new PrimjerTarife(Map.of(
+                                "putarinaTabela", "1",
+                                "putarinaUkupnoFening", "0",
+                                "putarina60Fening", "0",
+                                "putarina40Fening", "0",
+                                "zastitaOkolineFening", "0",
+                                "polisaFening", "0",
+                                "porezFening", "0")),
+                        Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
+                        new PutarinaStrategija(PutarinaObracun.UKUPNO));
+
+                kalkulator.izracunaj(ulazSaRazredom(1, godina, 1, razred, false));
+            }
+        }
+    }
+
+    @Test
+    void odbijaPogonBezTarifneGrupeZaZastituOkoline() {
+        KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
+                new PrimjerTarife(Map.of(
+                        "putarinaTabela", "1",
+                        "putarinaUkupnoFening", "0",
+                        "putarina60Fening", "0",
+                        "putarina40Fening", "0")),
+                Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
+                new PutarinaStrategija(PutarinaObracun.UKUPNO));
+
+        assertThatThrownBy(() -> kalkulator.izracunaj(
+                ulaz(VrstaVozila.PUTNICKO, Pogon.ALTERNATIVNI, 1000, 2020, 22,
+                        null, null, null, null, false)))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.tarifa.zastita_nedostupna");
+    }
+    private void assertNeispravan(UlazKalkulatora ulaz) {
+        KalkulatorRegistracije kalkulator = new KalkulatorRegistracije(
+                new PrimjerTarife(Map.of()),
+                Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC),
+                new PutarinaStrategija(PutarinaObracun.UKUPNO));
+
+        assertThatThrownBy(() -> kalkulator.izracunaj(ulaz))
+                .isInstanceOf(PoslovnaGreska.class)
+                .hasMessage("kalkulator.unos.neispravan");
+    }
+
+    private UlazKalkulatora ulaz(
+            VrstaVozila vrsta, Pogon pogon, int zapremina, int godina,
+            Integer snaga, Integer masa, Integer nosivost, Integer osovine,
+            Integer mjesta, boolean oldtajmer) {
+        return new UlazKalkulatora(
+                vrsta, pogon, godina, zapremina, snaga, masa, nosivost, osovine, mjesta,
+                6, oldtajmer, PutarinaObracun.UKUPNO, false, false, false);
+    }
+
+    private UlazKalkulatora ulazSaRazredom(
+            int zapremina, int godina, int snaga, int razred, boolean oldtajmer) {
+        return new UlazKalkulatora(
+                VrstaVozila.PUTNICKO, Pogon.DIZEL, godina, zapremina, snaga, null, null, null, null,
+                razred, oldtajmer, PutarinaObracun.UKUPNO, false, false, false);
     }
 
     private static void izracunajPromjenuVlasnistva(

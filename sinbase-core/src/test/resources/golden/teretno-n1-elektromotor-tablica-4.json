@@ -1,0 +1,34 @@
+{
+  "opis": "Teretno N1 elektromotor, 3500 kg i 2500 kg nosivosti, tabela 4 i P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 4, 18, 19; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "TERETNO",
+    "pogon": "ELEKTROMOTOR",
+    "godinaProizvodnje": 2021,
+    "zapreminaCm3": 1800,
+    "masa": 3500,
+    "nosivost": 2500,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 4,
+    "putarinaUkupnoFening": 14700,
+    "putarina60Fening": 8820,
+    "putarina40Fening": 5880,
+    "zastitaOkolineFening": 1620,
+    "polisaFening": 84900
+  },
+  "ocekivano": {
+    "putarina_60": 8820,
+    "putarina_40": 5880,
+    "zastita_okoline": 1620,
+    "fiksne": 16000,
+    "polisa": 84900,
+    "ukupno": 117220
+  }
+}

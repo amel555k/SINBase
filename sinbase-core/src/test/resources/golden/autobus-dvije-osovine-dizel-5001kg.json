@@ -1,0 +1,37 @@
+{
+  "opis": "Autobus M2/M3, dvije osovine, 5001 kg, 15000 cm3, 15 mjesta, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 9, 17, 20; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "AUTOBUS",
+    "pogon": "DIZEL",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 15000,
+    "masa": 5001,
+    "osovine": 2,
+    "mjesta": 15,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 9,
+    "putarinaUkupnoFening": 13560,
+    "putarina60Fening": 8136,
+    "putarina40Fening": 5424,
+    "zastitaOkolineFening": 10260,
+    "premijaFiksnaFening": 171600,
+    "premijaPoMjestuFening": 1800
+  },
+  "ocekivano": {
+    "putarina_60": 8136,
+    "putarina_40": 5424,
+    "zastita_okoline": 10260,
+    "fiksne": 18100,
+    "polisa_fiksna": 171600,
+    "polisa_po_mjestu": 27000,
+    "ukupno": 240520
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "opis": "Autobus M2/M3, cetiri osovine, elektromotor, 5001 kg, 15 mjesta, P6",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 11, 17, 20; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "AUTOBUS",
+    "pogon": "ELEKTROMOTOR",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 15000,
+    "masa": 5001,
+    "osovine": 4,
+    "mjesta": 15,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 11,
+    "putarinaUkupnoFening": 13470,
+    "putarina60Fening": 8082,
+    "putarina40Fening": 5388,
+    "zastitaOkolineFening": 2052,
+    "premijaFiksnaFening": 171600,
+    "premijaPoMjestuFening": 1800
+  },
+  "ocekivano": {
+    "putarina_60": 8082,
+    "putarina_40": 5388,
+    "zastita_okoline": 2052,
+    "fiksne": 14500,
+    "polisa_fiksna": 171600,
+    "polisa_po_mjestu": 27000,
+    "ukupno": 228622
+  }
+}

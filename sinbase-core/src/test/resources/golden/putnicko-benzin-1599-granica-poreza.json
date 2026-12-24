@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko benzin, 1599 cm3 i starost 6 godina, neposredno ispod porezne granice",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 1, 14, 16, 21; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "BENZIN",
+    "godinaProizvodnje": 2020,
+    "zapreminaCm3": 1599,
+    "snagaKw": 22,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 6000,
+    "putarina60Fening": 3600,
+    "putarina40Fening": 2400,
+    "zastitaOkolineFening": 1425,
+    "polisaFening": 24400,
+    "porezFening": 6000
+  },
+  "ocekivano": {
+    "putarina_60": 3600,
+    "putarina_40": 2400,
+    "zastita_okoline": 1425,
+    "fiksne": 18500,
+    "polisa": 24400,
+    "porez": 6000,
+    "ukupno": 56325
+  }
+}

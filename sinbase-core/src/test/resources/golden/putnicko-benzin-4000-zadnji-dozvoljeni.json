@@ -1,0 +1,35 @@
+{
+  "opis": "Putnicko benzin, 4000 cm3, gornja dozvoljena granica tabele 15",
+  "izvor": "docs/constants/Tabele_kalkulator_registracije.txt: tabele 1, 15, 16, 21; docs/constants/FiksneNaknade.txt",
+  "ulaz": {
+    "vrsta": "PUTNICKO",
+    "pogon": "BENZIN",
+    "godinaProizvodnje": 2021,
+    "zapreminaCm3": 4000,
+    "snagaKw": 110,
+    "razred": 6,
+    "oldtajmer": false,
+    "putarinaObracun": "DIJELOVI_60_40",
+    "potvrdaOVlasnistvu": true,
+    "saobracajnaIskaznica": true,
+    "registarskeTablice": true
+  },
+  "tarife": {
+    "putarinaTabela": 1,
+    "putarinaUkupnoFening": 21000,
+    "putarina60Fening": 12600,
+    "putarina40Fening": 8400,
+    "zastitaOkolineFening": 1620,
+    "polisaFening": 73500,
+    "porezFening": 30000
+  },
+  "ocekivano": {
+    "putarina_60": 12600,
+    "putarina_40": 8400,
+    "zastita_okoline": 1620,
+    "fiksne": 18500,
+    "polisa": 73500,
+    "porez": 30000,
+    "ukupno": 144620
+  }
+}
