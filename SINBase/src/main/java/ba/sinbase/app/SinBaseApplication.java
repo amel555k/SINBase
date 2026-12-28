@@ -20,6 +20,7 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -151,6 +152,7 @@ public final class SinBaseApplication extends Application {
                 prikaziGresku(greska, stage);
             }
         });
+        stage.getIcons().add(new Image(SinBaseApplication.class.getResource("branding/app-icon.png").toExternalForm()));
         stage.show();
     }
 
